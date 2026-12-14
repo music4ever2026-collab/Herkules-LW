@@ -63,8 +63,9 @@ Die zuvor wiedergefundene Chat-Referenz ist generierte Konzeptkunst. Sie dient n
 - Auflösungen: 3.456 × 2.304 px (069) und 2.304 × 3.456 px (070).
 - Urheber: Einsamer Schütze; beide Aufnahmen vom 9. September 2018.
 - Lizenz: CC BY-SA 4.0.
-- Die Dateibeschreibungen nennen nur „Bergpark Wilhelmshöhe“. Motivinhalt und Wasserbetrieb sind anhand der Textmetadaten nicht zuverlässig feststellbar; Sichtprüfung der eigentlichen Bilddateien steht aus.
-- Status: **Offene Prüfkandidaten, noch keine Eignungsbewertung.**
+- Sichtprüfung der Originale: Beide Bilder zeigen die Große Fontäne mit hohem Wasserstrahl im Vordergrund, Besucher und Gartenbeete; Herkules/Anlage liegen weit entfernt im Hintergrund. Keine passende Frontansicht der Kaskaden mit großem Herkules.
+- Lizenz: CC BY-SA 4.0.
+- Status: **Als Produktionsbasis abgelehnt** (falscher Bildaufbau/Motivgewichtung).
 
 ## Vom Nutzer freigegebene Komposition (14.12.2026)
 - Der Nutzer hat die zentrierte KI-Konzeptansicht ausdrücklich als gewünschte Bildkomposition freigegeben.
