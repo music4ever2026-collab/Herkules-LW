@@ -1,5 +1,6 @@
 package de.herkuleslw;
 
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -12,40 +13,59 @@ import android.view.SurfaceHolder;
 import java.time.LocalTime;
 
 public class HerkulesWallpaperService extends WallpaperService {
-    @Override
-    public Engine onCreateEngine() {
-        return new HerkulesEngine();
-    }
+    @Override public Engine onCreateEngine() { return new HerkulesEngine(); }
 
     private final class HerkulesEngine extends Engine {
         private final Handler handler = new Handler(Looper.getMainLooper());
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final WeatherRepository weatherRepository = new WeatherRepository(HerkulesWallpaperService.this);
+        private final SharedPreferences prefs = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
         private boolean visible;
+        private WeatherClient.Weather weather;
+        private long lastWeatherCheck;
+
         private final Runnable redraw = new Runnable() {
             @Override public void run() {
-                drawFrame();
-                if (visible) handler.postDelayed(this, 60_000L);
+                if (visible) {
+                    refreshWeatherIfDue();
+                    drawFrame();
+                    handler.postDelayed(this, 60_000L);
+                }
             }
         };
 
-        @Override
-        public void onVisibilityChanged(boolean isVisible) {
+        @Override public void onVisibilityChanged(boolean isVisible) {
             visible = isVisible;
             handler.removeCallbacks(redraw);
             if (visible) handler.post(redraw);
         }
 
-        @Override
-        public void onSurfaceChanged(SurfaceHolder holder, int format, int width, int height) {
+        @Override public void onSurfaceChanged(SurfaceHolder holder, int format, int width, int height) {
             super.onSurfaceChanged(holder, format, width, height);
             drawFrame();
         }
 
-        @Override
-        public void onSurfaceDestroyed(SurfaceHolder holder) {
+        @Override public void onSurfaceDestroyed(SurfaceHolder holder) {
             visible = false;
             handler.removeCallbacks(redraw);
             super.onSurfaceDestroyed(holder);
+        }
+
+        private void refreshWeatherIfDue() {
+            boolean enabled = prefs.getBoolean(MainActivity.KEY_WEATHER_ENABLED, true);
+            if (!enabled) {
+                weather = null;
+                lastWeatherCheck = System.currentTimeMillis();
+                return;
+            }
+            if (System.currentTimeMillis() - lastWeatherCheck < 30L * 60L * 1000L) return;
+            lastWeatherCheck = System.currentTimeMillis();
+            weatherRepository.refreshIfEnabled((result, success) -> handler.post(() -> {
+                // Re-check the switch: a late response must never re-enable weather effects.
+                if (prefs.getBoolean(MainActivity.KEY_WEATHER_ENABLED, true)) weather = result;
+                else weather = null;
+                if (visible) drawFrame();
+            }));
         }
 
         private void drawFrame() {
@@ -67,7 +87,11 @@ public class HerkulesWallpaperService extends WallpaperService {
                 paint.setTextSize(42f);
                 canvas.drawText("Herkules – Kassel", 36f, canvas.getHeight() * 0.52f, paint);
                 paint.setTextSize(22f);
-                canvas.drawText("Artwork integration in progress", 36f, canvas.getHeight() * 0.52f + 38f, paint);
+                String state = prefs.getBoolean(MainActivity.KEY_WEATHER_ENABLED, true)
+                        ? (weather == null ? "Wetter wird geladen …"
+                        : Math.round(weather.temperatureC) + " °C · WMO " + weather.weatherCode)
+                        : "Tageszeitmodus";
+                canvas.drawText(state, 36f, canvas.getHeight() * 0.52f + 38f, paint);
             } finally {
                 if (canvas != null) holder.unlockCanvasAndPost(canvas);
             }
@@ -77,8 +101,7 @@ public class HerkulesWallpaperService extends WallpaperService {
             if (hour < 5 || hour >= 22) return 0.08f;
             if (hour < 8) return 0.08f + (hour - 5) * 0.30f;
             if (hour < 18) return 0.98f;
-            if (hour < 22) return 0.98f - (hour - 18) * 0.22f;
-            return 0.08f;
+            return 0.98f - (hour - 18) * 0.22f;
         }
 
         private int blend(int night, int day, float amount) {
