@@ -3,6 +3,8 @@ package de.herkuleslw;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Rect;
 
 /**
  * Lightweight weather-only overlay layer.
@@ -13,6 +15,55 @@ import android.graphics.Paint;
  */
 final class SceneRenderer {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+
+    /**
+     * Restrained specular movement clipped to the photographed water courses.
+     * Coordinates are authored against the approved 1024x1536 portrait master.
+     * First-pass mask approximation; no highlights are drawn outside this water region.
+     */
+    void drawCascadeWater(Canvas canvas, Rect source, Rect destination, long nowMillis) {
+        if (canvas == null || source == null || destination == null
+                || source.isEmpty() || destination.isEmpty()) return;
+        int save = canvas.save();
+        float sx = destination.width() / (float) source.width();
+        float sy = destination.height() / (float) source.height();
+        canvas.translate(destination.left, destination.top);
+        canvas.scale(sx, sy);
+        canvas.translate(-source.left, -source.top);
+
+        Path water = new Path();
+        water.moveTo(420,765); water.lineTo(605,765); water.lineTo(596,805);
+        water.lineTo(580,842); water.lineTo(560,880); water.lineTo(548,916);
+        water.lineTo(635,935); water.lineTo(650,968); water.lineTo(628,1002);
+        water.lineTo(606,1037); water.lineTo(580,1070); water.lineTo(710,1095);
+        water.lineTo(730,1138); water.lineTo(700,1172); water.lineTo(670,1205);
+        water.lineTo(748,1235); water.lineTo(775,1285); water.lineTo(755,1320);
+        water.lineTo(720,1345); water.lineTo(300,1345); water.lineTo(270,1310);
+        water.lineTo(285,1270); water.lineTo(330,1235); water.lineTo(385,1205);
+        water.lineTo(350,1170); water.lineTo(330,1135); water.lineTo(345,1100);
+        water.lineTo(445,1070); water.lineTo(420,1035); water.lineTo(400,1000);
+        water.lineTo(390,965); water.lineTo(405,935); water.lineTo(475,916);
+        water.lineTo(460,880); water.lineTo(440,842); water.lineTo(425,805);
+        water.close();
+
+        canvas.save();
+        canvas.clipPath(water);
+        long phase = nowMillis / 170L;
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        for (int i = 0; i < 34; i++) {
+            float y = 780f + positiveMod(i * 41.7f + phase * (1.1f + (i % 4) * 0.18f), 555f);
+            float x = 340f + positiveMod(i * 67.3f + phase * 0.42f, 340f);
+            float length = 7f + (i % 5) * 3f;
+            paint.setColor(Color.argb(13 + (i % 4) * 5, 255, 255, 248));
+            paint.setStrokeWidth(1.2f + (i % 3) * 0.45f);
+            canvas.drawLine(x, y, x + length, y + 1.5f, paint);
+        }
+        paint.setStyle(Paint.Style.FILL);
+        canvas.restore();
+        canvas.restoreToCount(save);
+    }
 
     void drawWeather(Canvas canvas, SceneState scene, long nowMillis) {
         if (canvas == null || scene == null || !scene.weatherEnabled
