@@ -8,7 +8,7 @@ _Last updated: 2026-12-15_
 - `main` remains untouched.
 - Main baseline: `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`
 - Latest work includes postal-code weather, solar grading, the approved artwork base, preliminary weather overlays and separated cascade-water masks.
-- No build, workflow, or test has been started.
+- A manual GitHub Actions workflow definition now exists on `development`; no workflow run, build, or test has been started. The workflow publishes the APK as a direct GitHub Release asset (not an Actions ZIP artifact).
 
 ## Confirmed product requirements
 - Native Android live wallpaper showing the Herkules monument and cascades in Kassel.
@@ -81,6 +81,7 @@ _Last updated: 2026-12-15_
 - Work only on `development`; never change `main` unless explicitly instructed.
 - Fetch current state and SHA before editing existing files.
 - Do not start GitHub Actions, builds or tests without explicit approval; user runs builds to conserve build minutes.
+- `.github/workflows/android-apk.yml` is manual-only (`workflow_dispatch`), builds the debug APK with Java 17 / Gradle 8.13 / Android SDK 36, and uploads the `.apk` directly to a prerelease GitHub Release asset (no Actions artifact ZIP). No Gradle wrapper is currently present, so the workflow installs Gradle 8.13 on the runner.
 - Keep this handoff current.
 
 ## Next steps
@@ -110,3 +111,4 @@ _Last updated: 2026-12-15_
 - 2026-12-15: Added subtle radial-gradient spray puffs below each of the five cascade drops, with slow lateral drift; updated renderer documentation. No build, tests or GitHub Actions run.\n
 - 2026-12-15: Varied cascade streak speeds, subtle lateral sway and low-amplitude brightness pulses; moved per-frame band constants out of the render loop to reduce allocations. No build, tests or GitHub Actions run.
 - 2026-12-15: Cached the five immutable cascade Paths and spray/drop coordinate arrays instead of rebuilding geometry on each frame; kept pool/stone terraces untouched pending device inspection. No build, tests or GitHub Actions run.
+- 2026-12-15: Added `.github/workflows/android-apk.yml` on `development`: manual debug-APK build using Java 17, Gradle 8.13 and Android SDK 36; publishes the APK as a direct prerelease asset rather than an Actions ZIP artifact. Workflow was not started. Manual `workflow_dispatch` availability may require the workflow file on the repository's default branch; `main` was intentionally left unchanged.
