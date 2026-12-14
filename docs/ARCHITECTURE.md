@@ -3,37 +3,37 @@
 ## Separation of concerns
 
 ### 1. Scene clock
-Owns dawn/day/sunset/night phase calculation. It uses device-local date/time and a defined Kassel scene location for solar timing. It must continue to work when offline and when weather is disabled.
+Owns dawn/day/sunset/night phase calculation. It uses device-local date/time and the fixed Kassel scene location. It works offline and independently of weather.
 
 ### 2. Weather preference gate
-A single persisted boolean controls weather behavior:
-- `weather_enabled = false`: do not schedule/fetch weather; clear weather overlays; render time-of-day scene only.
+A persisted boolean controls weather behavior:
+- `weather_enabled = false`: do not schedule/fetch weather; remove weather overlays; render time-of-day only.
 - `weather_enabled = true`: allow postal-code lookup and weather refresh; pass weather state to renderer.
-The gate must be checked by the worker/scheduler and by the renderer. Hiding an icon alone is not sufficient.
+The gate is checked by the refresh lifecycle, scene-state creation and renderer. Hiding an icon is not sufficient.
 
 ### 3. Postal-code location
-The user enters a German postal code. Validate format and resolve it to coordinates/city using a replaceable geocoding provider. Do not request device GPS permission. Persist the postal code and resolved coordinates. A postal-code change invalidates cached weather for the old location.
+The user enters a German postal code. Resolve it to coordinates/city using a replaceable geocoding provider. Do not request device GPS permission. A postal-code change invalidates cached weather.
 
 ### 4. Weather provider
-Use a provider interface so the source can be changed without touching rendering. Cache responses, throttle requests, handle HTTP errors and offline mode. Never fetch on every wallpaper frame. Respect provider terms, attribution and rate limits before release.
+Keep provider work outside the drawing loop. Cache responses, throttle requests, handle HTTP errors/offline mode and respect provider terms, attribution and rate limits.
 
 ### 5. Scene-state model
-`SceneState` is an immutable snapshot between weather/time inputs and the renderer. It contains:
+`SceneState` is an immutable snapshot between weather/time inputs and rendering. It contains:
 - daylight blend from the Kassel solar clock
-- a weather effect category (none, clouds, fog, drizzle, rain, snow, freezing precipitation or thunderstorm)
+- weather category (none, clouds, fog, drizzle, rain, snow, freezing precipitation or thunderstorm)
 - normalized weather intensity
 - whether weather is enabled
 
-Open-Meteo WMO codes are translated in one place. A disabled weather setting or missing observation always produces a neutral weather state while preserving daylight. The renderer must still independently honor the preference gate before drawing weather overlays.
+Open-Meteo WMO codes are translated in one place. Disabled weather or missing observation yields a neutral weather state while preserving daylight.
 
 ### 6. Renderer
-Consumes a compact scene model:
-- time phase and blend progress
-- weather condition and intensity (only if enabled)
-- ambient light / sky tint
-- animation toggles
+`SceneRenderer` currently draws lightweight preliminary atmospheric overlays for clouds, fog, drizzle/rain, snow, freezing precipitation and thunderstorms. It does not create landscape geometry or synthetic waterfall effects. The wallpaper service:
+- composes the current sky gradient and weather layer;
+- animates active weather at one frame per second;
+- returns to one redraw per minute when no active weather effect is present;
+- pauses its scheduled redraw when the wallpaper is not visible.
 
-Rendering should be frame-rate-aware and pause/reduce work when the wallpaper is not visible. Avoid network, disk I/O and expensive bitmap decoding in the draw loop.
+These overlays are a temporary implementation layer, not the final visual treatment. Review appearance, performance and battery impact on a real device before release. Avoid network, disk I/O and bitmap decoding in the draw loop.
 
 ## Scene behavior matrix
 
@@ -43,19 +43,20 @@ Rendering should be frame-rate-aware and pause/reduce work when the wallpaper is
 | On | Dawn/day/sunset/night | Available | Time scene plus matching weather |
 | On | Any | Temporarily unavailable | Time scene plus neutral/no-weather fallback; retain cache only within freshness policy |
 
-## Initial visual layers
+## Final visual layers
 
-1. Base portrait artwork: monument-dominant Herkules/Oktogon, balanced trees, visible cascades.
+1. Authentic portrait base artwork: monument-dominant Herkules/Oktogon, balanced trees, visible cascades.
 2. Sky/time color grading and lighting transitions.
 3. Distant atmospheric haze and clouds.
-4. Water animation, kept subtle and efficient.
-5. Optional weather overlays: rain, snow, fog, cloud cover, lightning (only where appropriate).
+4. Masked water animation on the real cascade paths and pools.
+5. Optional weather overlays: rain, snow, fog, cloud cover and restrained lightning.
 6. Night lighting and stars, independent of weather.
 
-The authentic monument, architecture, paths, rocks and trees remain stable. Animate only appropriate natural elements. The waterfall must be based on the real cascades in the selected photograph, using carefully masked water regions and subtle movement; do not draw generic blue streaks over the scene.
+The authentic monument, architecture, paths, rocks and trees remain stable. Animate only appropriate natural elements. Water movement must use precise masks derived from the selected photograph; do not draw generic blue streaks over the scene.
+
+The recovered design reference is generated artwork, not a verified original photograph or production asset. Confirm source, rights and resolution before selecting the final base plate.
 
 ## Settings
-
 - Weather effects switch.
 - Postal code editor, enabled only when weather is on.
 - Current resolved place and last update status.
@@ -63,5 +64,4 @@ The authentic monument, architecture, paths, rocks and trees remain stable. Anim
 - Language-ready string resources.
 
 ## Privacy
-
-Postal code is used only to resolve weather coordinates. Do not collect or transmit device GPS. Explain the selected weather provider and its data handling in the app before release.
+Postal code is used only to resolve weather coordinates. Do not collect or transmit device GPS. Explain geocoding/weather providers and their data handling in the app before release.
