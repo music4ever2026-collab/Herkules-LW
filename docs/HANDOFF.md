@@ -7,7 +7,7 @@ _Last updated: 2026-12-14_
 - Active branch: `development`
 - `main` remains untouched.
 - Main baseline: `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`
-- Latest verified work in this session: weather overlay renderer and service integration committed on `development`.
+- Weather renderer, geocoding cache and provider disclosure are committed on `development`.
 - No build, workflow, or test has been started.
 
 ## Confirmed product requirements
@@ -15,7 +15,7 @@ _Last updated: 2026-12-14_
 - Photorealistic artwork; Herkules statue and Oktogon dominate, cascades remain clearly visible but subordinate; balanced trees left/right.
 - Weather location is a German postal code entered by the user; no GPS permission.
 - Weather has an explicit On/Off switch. OFF means no weather polling and no weather-driven effects; day/night continues independently.
-- Postal-code changes invalidate cached weather.
+- Postal-code changes invalidate cached weather and resolved coordinates.
 - Smooth dawn/day/sunset/night cycle, battery-conscious rendering.
 - All UI strings resource-based and translatable from the beginning.
 
@@ -26,38 +26,44 @@ _Last updated: 2026-12-14_
 - Preserve authentic Bergpark appearance; avoid game-like, cartoonish or synthetic scenery.
 - Keep statue, architecture, rocks, paths and trees stable. Animate water, subtle spray/mist, clouds and weather only.
 - Daylight, sunset, night and weather grade the same base scene.
-- The recovered reference is a generated design reference, not a verified original photograph or production asset. It is not integrated into the repository. Verify asset source, rights and resolution before production use.
+- The recovered reference is generated design artwork, not a verified original photograph or production asset. It is not integrated into the repository. Verify asset source, rights and resolution before production use.
 
 ## Implemented
 - Native Android Gradle project skeleton, launcher settings activity and WallpaperService.
 - Settings persist weather On/Off and a five-digit German postal code; postal-code input is disabled when weather is off.
 - German and English string resources; Internet permission for weather retrieval.
-- `WeatherClient`: structured German postal-code lookup through Nominatim, followed by current temperature and WMO code from Open-Meteo. Requests identify the app with a User-Agent.
-- `WeatherRepository`: background executor, 30-minute cache/refresh, cached fallback, preference gate and protection against writing a response after weather was disabled or the postal code changed.
+- `WeatherClient`: separate Nominatim postal-code resolution and Open-Meteo weather retrieval.
+- `WeatherRepository`: background executor, 30-minute weather refresh, separate cached coordinates per postal code, six-hour maximum age for fallback weather, preference/postal-code checks before persisting or returning asynchronous results.
+- Changing postal code clears both cached weather and cached coordinates.
+- Nominatim is no longer queried every weather refresh; resolved coordinates are reused for the saved postal code.
+- Settings now display provider/privacy information: entered postal code is sent for geocoding, resolved coordinates are used for weather, and no GPS location is collected.
+- Visible links/attribution for OpenStreetMap contributors (ODbL) and Open-Meteo (CC BY 4.0) in German and English.
 - `SolarClock`: offline solar-elevation approximation for Kassel coordinates, using Europe/Berlin local time; independent of the weather postal code.
 - Wallpaper sky gradient uses the continuous solar daylight factor.
 - `SceneState`: immutable renderer-facing snapshot mapping WMO codes to clear/cloud, fog, drizzle, rain, snow, freezing precipitation and thunderstorm with normalized intensity.
-- `SceneRenderer`: lightweight weather overlays for clouds, fog, drizzle/rain, snow, freezing precipitation and thunderstorms. It draws no synthetic waterfall or landscape.
-- `HerkulesWallpaperService`: consumes `SceneState`, draws weather overlays only while weather is enabled, animates active weather at a restrained one-frame-per-second cadence, and returns to a one-minute cadence when no weather effect is active.
-- Weather toggle transition is detected by the service; switching weather back on resets the refresh timer so a fresh request can start immediately.
+- `SceneRenderer`: lightweight preliminary weather overlays for clouds, fog, drizzle/rain, snow, freezing precipitation and thunderstorms. It draws no synthetic waterfall or landscape.
+- `HerkulesWallpaperService`: consumes `SceneState`, draws weather overlays only while weather is enabled, animates active weather at a one-second cadence and otherwise redraws once per minute; scheduled redraw pauses when wallpaper is not visible.
 - Handoff and architecture documents maintained.
+
+## Provider / licensing notes
+- Nominatim public service policy requires an identifying User-Agent/Referer, visible OpenStreetMap attribution, caching where possible, no autocomplete and a maximum request rate of one request per second for the application. Current code identifies the app and caches coordinates per postal code. Reassess the public Nominatim endpoint before any broad/public release; its shared service has limited capacity.
+- Open-Meteo free API is for non-commercial use and weather data requires CC BY 4.0 attribution with a link. The app currently shows attribution. Any commercial, advertising-supported or subscription distribution requires a suitable Open-Meteo commercial plan/permission.
+- Provider policies and licenses must be rechecked before release.
 
 ## Known limitations
 - Wallpaper background is still a placeholder gradient and text; no Herkules image is integrated.
-- Weather overlays are preliminary generic atmosphere layers, not yet composited against the real photograph; their visual quality/performance needs device review.
+- Weather overlays are preliminary generic atmosphere layers, not yet composited against the real photograph; visual quality/performance needs device review.
 - No real cascade masks or water animation exist yet. Do not fake these with blue streaks.
 - Solar timing is an offline approximation, not a high-precision ephemeris.
-- Postal-code lookup and representative coordinates need validation across German postal codes.
-- Public Nominatim use requires visible OpenStreetMap attribution and strict policy compliance; attribution/privacy disclosure are not yet in the app.
-- Open-Meteo attribution, terms and privacy disclosure need review.
-- Source has not been compile-verified; no build or tests have been run.
+- Postal-code resolution and representative coordinates still need validation across German postal codes.
+- No compile verification; no build or tests have been run.
 
 ## Non-negotiable behavior
 1. Weather OFF stops future weather requests and removes weather overlays.
 2. Day/night continues when weather is disabled or unavailable.
 3. Postal-code changes invalidate prior location/weather cache.
 4. Network failures never break wallpaper rendering.
-5. Cached weather is usable only while weather is enabled.
+5. Cached weather is usable only while weather is enabled and no older than the freshness limit.
 6. No device location permission for the postal-code workflow.
 7. Never claim build/test success without verification.
 
@@ -68,14 +74,13 @@ _Last updated: 2026-12-14_
 - Keep this handoff current.
 
 ## Next steps
-1. Validate postal-code resolution against representative German postal codes; consider caching resolved coordinates separately from weather.
-2. Obtain/confirm a high-resolution authentic Herkules/Bergpark base photo and its usage rights.
-3. Prepare the monument-dominant composition and balanced landscape framing.
-4. Integrate the photo and create precise masks for the actual cascade water paths and pools.
-5. Composite subtle masked water movement, spray/mist, weather and day/night grading while keeping architecture and trees stable.
-6. Add OpenStreetMap/Nominatim and Open-Meteo attribution plus privacy/provider disclosure.
-7. Review weather-toggle lifecycle, overlays, battery use, localization and Settings feedback on device.
-8. Ask before any build/test run.
+1. Obtain/confirm a high-resolution authentic Herkules/Bergpark base photo and its usage rights.
+2. Prepare the monument-dominant composition and balanced landscape framing.
+3. Integrate the photo and create precise masks for the actual cascade water paths and pools.
+4. Composite subtle masked water movement, spray/mist, weather and day/night grading while keeping architecture and trees stable.
+5. Validate postal-code resolution against representative German postal codes and review geocoding provider suitability.
+6. Review weather-toggle lifecycle, overlays, battery use, localization and Settings feedback on device.
+7. Ask before any build/test run.
 
 ## Verification log
 - 2026-12-14: Repository inspected; main head verified as `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`; `development` created from that baseline.
@@ -83,5 +88,7 @@ _Last updated: 2026-12-14_
 - 2026-12-14: Structured German postal-code lookup and continuous Kassel solar-light calculation committed.
 - 2026-12-14: Monument-dominant visual composition confirmed.
 - 2026-12-14: Added immutable WMO-to-scene-state mapping.
-- 2026-12-14: Added lightweight weather overlay renderer and connected it to the wallpaper service; refresh cadence is one second only while an active weather effect is rendered, otherwise one minute.
+- 2026-12-14: Added lightweight weather overlay renderer and connected it to the wallpaper service.
+- 2026-12-14: Split postal-code geocoding from weather retrieval; cached resolved coordinates by postal code; bounded weather fallback cache to six hours; guarded asynchronous callbacks against stale postal code/disabled weather.
+- 2026-12-14: Added German/English provider disclosure and visible OSM/Open-Meteo attribution links.
 - 2026-12-14: No build, tests or GitHub Actions run. Compilation remains unverified.
