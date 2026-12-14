@@ -58,9 +58,9 @@ public class HerkulesWallpaperService extends WallpaperService {
 
         private long nextFrameDelay() {
             boolean enabled = prefs.getBoolean(MainActivity.KEY_WEATHER_ENABLED, true);
-            SceneState scene = SceneState.create(System.currentTimeMillis(), enabled, weather);
-            return enabled && scene.weatherEffect != SceneState.WeatherEffect.NONE
-                    ? 1_000L : 60_000L;
+            // The cascade shimmer and solar grade need a steady cadence even
+            // when weather is disabled. Rendering is already paused off-screen.
+            return 125L;
         }
 
         private void refreshWeatherIfDue() {
