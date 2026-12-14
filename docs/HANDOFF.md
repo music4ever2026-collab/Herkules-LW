@@ -64,7 +64,7 @@ _Last updated: 2026-12-15_
 - The approved artwork is present in `app/src/main/res/drawable-nodpi/herkules_wallpaper.webp` on `development` (GitHub reports 3,854,648 bytes); the uploaded source is 1024 × 1536 px. The service loads the matching drawable resource. Device rendering and crop behavior still need user verification.
 - Wallpaper engine loads `R.drawable.herkules_wallpaper` by resource name from `drawable-nodpi`, center-crops symmetrically around the agreed centerline, and applies a restrained solar day/night grade. The previous gradient is only a fallback if the resource cannot be loaded.
 - Weather overlays are preliminary generic layers and need device review.
-- The first broad cascade mask has been replaced by five separate narrow polygon masks for the visible waterfall curtains. Fine, low-alpha vertical and horizontal highlights drift downward inside each mask. Very soft, low-alpha radial spray puffs drift subtly just below the five waterfall drops. These are lightweight visual approximations, not pixel-accurate segmentation or fluid simulation; inspect on-device before claiming natural realism.
+- The first broad cascade mask has been replaced by five separate narrow polygon masks for the visible waterfall curtains. Fine, low-alpha vertical and horizontal highlights drift downward inside each mask at varied speeds, with slight lateral sway and brightness pulses to avoid a mechanical pattern. Very soft, low-alpha radial spray puffs drift subtly just below the five waterfall drops. These are lightweight visual approximations, not pixel-accurate segmentation or fluid simulation; inspect on-device before claiming natural realism.
 - Solar timing is an offline approximation.
 - Postal-code resolution needs validation across representative German postal codes.
 - Source has not been compile-verified; no build or tests have been run.
@@ -87,7 +87,7 @@ _Last updated: 2026-12-15_
 ## Next steps
 1. Inspect the uploaded WebP in the repository and verify visual integrity/dimensions; check center crop on tall phone displays.
 2. Refine the first-pass water mask into separate precise cascade and pool masks plus protection masks for all stonework, statue, trees and paths.
-3. Inspect and tune the new low-alpha spray puffs at each waterfall drop; improve localized water flow while keeping all architecture and landscape fixed.
+3. Inspect and tune the low-alpha spray puffs and variable-speed water shimmer on-device; improve localized flow while keeping all architecture and landscape fixed.
 4. Tune the 125 ms visible-only redraw cadence for battery use and visual smoothness.
 5. Refine day/night and weather grading; validate postal-code resolution and localization.
 6. Ask before any build/test run.
@@ -109,3 +109,4 @@ _Last updated: 2026-12-15_
 - 2026-12-14: Verified that `herkules_wallpaper.webp` is present at the expected resource path on `development` (3,854,648 bytes); uploaded source image is 1024 × 1536 px. Repository binary decoding and on-device rendering remain unverified. No build, tests or GitHub Actions run; compilation remains unverified.
 - 2026-12-15: Replaced the single broad cascade corridor with five separate waterfall-run masks and subtle downward-moving highlights; committed on `development`. No build, tests or GitHub Actions run.
 - 2026-12-15: Added subtle radial-gradient spray puffs below each of the five cascade drops, with slow lateral drift; updated renderer documentation. No build, tests or GitHub Actions run.\n
+- 2026-12-15: Varied cascade streak speeds, subtle lateral sway and low-amplitude brightness pulses; moved per-frame band constants out of the render loop to reduce allocations. No build, tests or GitHub Actions run.
