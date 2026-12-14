@@ -106,4 +106,5 @@ _Last updated: 2026-12-14_
 - 2026-12-14: User confirmed personal-use-only intent.
 - 2026-12-14: User approved the supplied centered 1024 × 1536 AI artwork as the definitive personal-use visual master; it is not a documentary photograph. Renderer support for the base image and day/night grading was added, but the binary asset still needs integration.
 - 2026-12-14: Visually inspected Einsamer Schütze 2018 069/070; both show the Great Fountain and distant hillside rather than the desired cascade/monument composition; rejected.
-- 2026-12-14: Added optional photo-base loading, symmetric center crop and subtle day/night color grading to the wallpaper service. No image binary integrated yet. No build, tests or GitHub Actions run; compilation remains unverified.
+- 2026-12-14: Added optional photo-base loading, symmetric center crop and subtle day/night color grading to the wallpaper service. No image binary integrated yet.
+- 2026-12-14: Created `app/src/main/res/drawable-nodpi/` on `development` with `.gitkeep`. The approved image must be supplied as `herkules_wallpaper.webp` in that directory. No build, tests or GitHub Actions run; compilation remains unverified.
