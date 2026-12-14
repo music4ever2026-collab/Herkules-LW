@@ -4,7 +4,6 @@ import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.Rect;
 import android.os.Handler;
 import android.os.Looper;
 import android.service.wallpaper.WallpaperService;
@@ -16,9 +15,11 @@ public class HerkulesWallpaperService extends WallpaperService {
     private final class HerkulesEngine extends Engine {
         private final Handler handler = new Handler(Looper.getMainLooper());
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final SceneRenderer sceneRenderer = new SceneRenderer();
         private final WeatherRepository weatherRepository = new WeatherRepository(HerkulesWallpaperService.this);
         private final SharedPreferences prefs = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
         private boolean visible;
+        private Boolean lastWeatherEnabled;
         private WeatherClient.Weather weather;
         private long lastWeatherCheck;
 
@@ -27,7 +28,7 @@ public class HerkulesWallpaperService extends WallpaperService {
                 if (visible) {
                     refreshWeatherIfDue();
                     drawFrame();
-                    handler.postDelayed(this, 60_000L);
+                    handler.postDelayed(this, nextFrameDelay());
                 }
             }
         };
@@ -49,11 +50,22 @@ public class HerkulesWallpaperService extends WallpaperService {
             super.onSurfaceDestroyed(holder);
         }
 
+        private long nextFrameDelay() {
+            boolean enabled = prefs.getBoolean(MainActivity.KEY_WEATHER_ENABLED, true);
+            SceneState scene = SceneState.create(System.currentTimeMillis(), enabled, weather);
+            return enabled && scene.weatherEffect != SceneState.WeatherEffect.NONE
+                    ? 1_000L : 60_000L;
+        }
+
         private void refreshWeatherIfDue() {
             boolean enabled = prefs.getBoolean(MainActivity.KEY_WEATHER_ENABLED, true);
+            if (lastWeatherEnabled == null || lastWeatherEnabled != enabled) {
+                lastWeatherEnabled = enabled;
+                lastWeatherCheck = enabled ? 0L : System.currentTimeMillis();
+                if (!enabled) weather = null;
+            }
             if (!enabled) {
                 weather = null;
-                lastWeatherCheck = System.currentTimeMillis();
                 return;
             }
             if (System.currentTimeMillis() - lastWeatherCheck < 30L * 60L * 1000L) return;
@@ -71,19 +83,26 @@ public class HerkulesWallpaperService extends WallpaperService {
             try {
                 canvas = holder.lockCanvas();
                 if (canvas == null) return;
-                float daylight = SolarClock.daylightLevel(System.currentTimeMillis());
-                int top = blend(Color.rgb(8, 15, 42), Color.rgb(80, 165, 235), daylight);
-                int bottom = blend(Color.rgb(12, 20, 42), Color.rgb(205, 220, 230), daylight);
+                long now = System.currentTimeMillis();
+                boolean weatherEnabled = prefs.getBoolean(MainActivity.KEY_WEATHER_ENABLED, true);
+                SceneState scene = SceneState.create(now, weatherEnabled, weather);
+                int top = blend(Color.rgb(8, 15, 42), Color.rgb(80, 165, 235), scene.daylight);
+                int bottom = blend(Color.rgb(12, 20, 42), Color.rgb(205, 220, 230), scene.daylight);
                 paint.setShader(new android.graphics.LinearGradient(
                         0, 0, 0, canvas.getHeight(), top, bottom,
                         android.graphics.Shader.TileMode.CLAMP));
-                canvas.drawRect(new Rect(0, 0, canvas.getWidth(), canvas.getHeight()), paint);
+                canvas.drawRect(0, 0, canvas.getWidth(), canvas.getHeight(), paint);
                 paint.setShader(null);
+
+                // Temporary atmosphere layer only. The final photographic scene and
+                // masked cascade animation will replace this placeholder background.
+                sceneRenderer.drawWeather(canvas, scene, now);
+
                 paint.setColor(Color.WHITE);
                 paint.setTextSize(42f);
                 canvas.drawText("Herkules – Kassel", 36f, canvas.getHeight() * 0.52f, paint);
                 paint.setTextSize(22f);
-                String state = prefs.getBoolean(MainActivity.KEY_WEATHER_ENABLED, true)
+                String state = weatherEnabled
                         ? (weather == null ? "Wetter wird geladen …"
                         : Math.round(weather.temperatureC) + " °C · WMO " + weather.weatherCode)
                         : "Tageszeitmodus";
