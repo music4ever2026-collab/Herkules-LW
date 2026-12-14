@@ -1,13 +1,13 @@
 # Herkules-LW — Handoff
 
-_Last updated: 2026-12-14_
+_Last updated: 2026-12-15_
 
 ## Repository
 - GitHub: https://github.com/music4ever2026-collab/Herkules-LW
 - Active branch: `development`
 - `main` remains untouched.
 - Main baseline: `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`
-- Latest work includes weather renderer, geocoding cache, provider disclosure and expanded photo asset research.
+- Latest work includes postal-code weather, solar grading, the approved artwork base, preliminary weather overlays and separated cascade-water masks.
 - No build, workflow, or test has been started.
 
 ## Confirmed product requirements
@@ -52,7 +52,7 @@ _Last updated: 2026-12-14_
 - Dguendel 2024: 3,024 × 4,032 px, CC BY 4.0; modern, high-resolution image, but view is from Herkules down toward cascades rather than the desired front view with monument dominant. Optional water-detail reference only.
 - Jens Haines 2012 Aqueduct: 3,456 × 5,184 px, but metadata explicitly says no use without written permission despite Commons license metadata; do not use unless clarified in writing.
 - Einsamer Schütze 2018 files 069/070: visually inspected; both show the Great Fountain plume and distant hillside/monument, with visitors and foreground garden. They do not show the desired close front view of Herkules/Oktogon and cascades; rejected as production base. CC BY-SA 4.0.
-- No production photo selected. Full details and links are in `docs/ASSET_RESEARCH.md`.
+- No documentary photograph was selected as the production base. The approved generated artwork is the personal-use production base; `docs/ASSET_RESEARCH.md` retains the separate documentary-photo research.
 
 ## Provider / licensing notes
 - Nominatim public service requires an identifying User-Agent/Referer, visible attribution, caching, no autocomplete and a maximum request rate of one request per second for the application. Reassess suitability before public release.
@@ -61,10 +61,10 @@ _Last updated: 2026-12-14_
 - CC BY-SA derivatives require compatible share-alike licensing if distributed. The app is currently intended for personal use only; retain attribution and revisit obligations before sharing the APK or artwork.
 
 ## Known limitations
-- The user-approved artwork is now present in `app/src/main/res/drawable-nodpi/herkules_wallpaper.webp` on `development` (GitHub reports 3,854,648 bytes). The wallpaper service already looks up the resource by the matching `herkules_wallpaper` drawable name. Binary image dimensions/visual integrity and on-device rendering still need verification.
+- The approved artwork is present in `app/src/main/res/drawable-nodpi/herkules_wallpaper.webp` on `development` (GitHub reports 3,854,648 bytes); the uploaded source is 1024 × 1536 px. The service loads the matching drawable resource. Device rendering and crop behavior still need user verification.
 - Wallpaper engine loads `R.drawable.herkules_wallpaper` by resource name from `drawable-nodpi`, center-crops symmetrically around the agreed centerline, and applies a restrained solar day/night grade. The previous gradient is only a fallback if the resource cannot be loaded.
 - Weather overlays are preliminary generic layers and need device review.
-- A first-pass polygon mask and subtle shimmer exist for the cascade corridor; exact water segmentation/protection masks, optical-flow-like movement, spray/mist and device visual tuning remain.
+- The first broad cascade mask has been replaced by five separate narrow polygon masks for the visible waterfall curtains. Fine, low-alpha vertical and horizontal highlights drift downward inside each mask. This remains a hand-authored geometric approximation, not pixel-accurate segmentation or optical flow; inspect on-device before claiming natural realism. Spray/mist remains unimplemented.
 - Solar timing is an offline approximation.
 - Postal-code resolution needs validation across representative German postal codes.
 - Source has not been compile-verified; no build or tests have been run.
@@ -107,3 +107,4 @@ _Last updated: 2026-12-14_
 - 2026-12-14: Added first-pass cascade polygon mask and subtle moving specular glints; animation runs at 125 ms only while the wallpaper is visible. This is a prototype mask requiring visual/device refinement.
 - 2026-12-14: Created `app/src/main/res/drawable-nodpi/` on `development` with `.gitkeep`.
 - 2026-12-14: Verified that `herkules_wallpaper.webp` is present at the expected resource path on `development` (3,854,648 bytes); uploaded source image is 1024 × 1536 px. Repository binary decoding and on-device rendering remain unverified. No build, tests or GitHub Actions run; compilation remains unverified.
+- 2026-12-15: Replaced the single broad cascade corridor with five separate waterfall-run masks and subtle downward-moving highlights; committed on `development`. No build, tests or GitHub Actions run.\n
