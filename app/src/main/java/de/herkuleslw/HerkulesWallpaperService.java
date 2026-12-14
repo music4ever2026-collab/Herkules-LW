@@ -10,8 +10,6 @@ import android.os.Looper;
 import android.service.wallpaper.WallpaperService;
 import android.view.SurfaceHolder;
 
-import java.time.LocalTime;
-
 public class HerkulesWallpaperService extends WallpaperService {
     @Override public Engine onCreateEngine() { return new HerkulesEngine(); }
 
@@ -61,7 +59,6 @@ public class HerkulesWallpaperService extends WallpaperService {
             if (System.currentTimeMillis() - lastWeatherCheck < 30L * 60L * 1000L) return;
             lastWeatherCheck = System.currentTimeMillis();
             weatherRepository.refreshIfEnabled((result, success) -> handler.post(() -> {
-                // Re-check the switch: a late response must never re-enable weather effects.
                 if (prefs.getBoolean(MainActivity.KEY_WEATHER_ENABLED, true)) weather = result;
                 else weather = null;
                 if (visible) drawFrame();
@@ -74,8 +71,7 @@ public class HerkulesWallpaperService extends WallpaperService {
             try {
                 canvas = holder.lockCanvas();
                 if (canvas == null) return;
-                int hour = LocalTime.now().getHour();
-                float daylight = daylightLevel(hour);
+                float daylight = SolarClock.daylightLevel(System.currentTimeMillis());
                 int top = blend(Color.rgb(8, 15, 42), Color.rgb(80, 165, 235), daylight);
                 int bottom = blend(Color.rgb(12, 20, 42), Color.rgb(205, 220, 230), daylight);
                 paint.setShader(new android.graphics.LinearGradient(
@@ -95,13 +91,6 @@ public class HerkulesWallpaperService extends WallpaperService {
             } finally {
                 if (canvas != null) holder.unlockCanvasAndPost(canvas);
             }
-        }
-
-        private float daylightLevel(int hour) {
-            if (hour < 5 || hour >= 22) return 0.08f;
-            if (hour < 8) return 0.08f + (hour - 5) * 0.30f;
-            if (hour < 18) return 0.98f;
-            return 0.98f - (hour - 18) * 0.22f;
         }
 
         private int blend(int night, int day, float amount) {
