@@ -61,7 +61,7 @@ _Last updated: 2026-12-14_
 - CC BY-SA derivatives require compatible share-alike licensing if distributed. The app is currently intended for personal use only; retain attribution and revisit obligations before sharing the APK or artwork.
 
 ## Known limitations
-- The user-approved 1024 × 1536 portrait artwork is confirmed as the visual master, but is not yet committed under `app/src/main/res/drawable-nodpi/herkules_wallpaper.webp`; the current renderer therefore still uses its fallback until the image resource is integrated.
+- The user-approved artwork is now present in `app/src/main/res/drawable-nodpi/herkules_wallpaper.webp` on `development` (GitHub reports 3,854,648 bytes). The wallpaper service already looks up the resource by the matching `herkules_wallpaper` drawable name. Binary image dimensions/visual integrity and on-device rendering still need verification.
 - Wallpaper engine now supports an optional `drawable/herkules_wallpaper` base image, center-cropped around the agreed centerline, with a restrained solar day/night grade. If the drawable is absent, the previous gradient fallback remains. The approved artwork file itself has not yet been added to the Android resources.
 - Weather overlays are preliminary generic layers and need device review.
 - No real cascade masks or water animation exist yet.
@@ -85,7 +85,7 @@ _Last updated: 2026-12-14_
 - Keep this handoff current.
 
 ## Next steps
-1. Add the user-approved 1024 × 1536 artwork as `app/src/main/res/drawable-nodpi/herkules_wallpaper.webp` (or a correctly named drawable resource) and verify the image is center-cropped symmetrically on tall phone displays.
+1. Verify the committed WebP image dimensions/visual integrity and confirm the center crop on tall phone displays; the image is now present at the expected resource path.
 1. Continue targeted searches for a high-resolution Herkules front view with flowing cascades and no scaffolding; the 2018 069/070 pair has now been visually rejected.
 2. Use the user-approved centered concept as the composition target; do not use generated architecture as a substitute for verified real details.
 3. If no suitable Commons image exists, obtain an own photo or explicit personal-use permission; alternatively use a suitable real base photo and carefully retouch only removable obstructions.
@@ -107,4 +107,5 @@ _Last updated: 2026-12-14_
 - 2026-12-14: User approved the supplied centered 1024 × 1536 AI artwork as the definitive personal-use visual master; it is not a documentary photograph. Renderer support for the base image and day/night grading was added, but the binary asset still needs integration.
 - 2026-12-14: Visually inspected Einsamer Schütze 2018 069/070; both show the Great Fountain and distant hillside rather than the desired cascade/monument composition; rejected.
 - 2026-12-14: Added optional photo-base loading, symmetric center crop and subtle day/night color grading to the wallpaper service. No image binary integrated yet.
-- 2026-12-14: Created `app/src/main/res/drawable-nodpi/` on `development` with `.gitkeep`. The approved image must be supplied as `herkules_wallpaper.webp` in that directory. No build, tests or GitHub Actions run; compilation remains unverified.
+- 2026-12-14: Created `app/src/main/res/drawable-nodpi/` on `development` with `.gitkeep`.
+- 2026-12-14: Verified that `herkules_wallpaper.webp` is now present at the expected resource path on `development` (3,854,648 bytes); service resource name matches. Image decode/dimensions and on-device rendering remain unverified. No build, tests or GitHub Actions run; compilation remains unverified.
