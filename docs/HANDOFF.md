@@ -7,7 +7,7 @@ _Last updated: 2026-12-14_
 - Active branch: `development`
 - `main` remains untouched.
 - Main baseline: `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`
-- Latest work includes weather renderer, geocoding cache, provider disclosure and photo asset research.
+- Latest work includes weather renderer, geocoding cache, provider disclosure and expanded photo asset research.
 - No build, workflow, or test has been started.
 
 ## Confirmed product requirements
@@ -18,6 +18,7 @@ _Last updated: 2026-12-14_
 - Postal-code changes invalidate cached weather and resolved coordinates.
 - Smooth dawn/day/sunset/night cycle, battery-conscious rendering.
 - All UI strings resource-based and translatable from the beginning.
+- User confirms the app is intended for personal use only, not public distribution. Still preserve source/license attribution and verify conditions before integrating any image; revisit licensing if the APK or artwork is ever shared.
 
 ## Visual direction — agreed
 - The recovered portrait reference is generated concept art, not a verified original photo or production asset.
@@ -39,20 +40,22 @@ _Last updated: 2026-12-14_
 - `SceneState`: immutable renderer-facing snapshot mapping WMO codes to clear/cloud, fog, drizzle, rain, snow, freezing precipitation and thunderstorm with normalized intensity.
 - `SceneRenderer`: preliminary weather overlays for clouds, fog, drizzle/rain, snow, freezing precipitation and thunderstorms. No synthetic waterfall or landscape.
 - `HerkulesWallpaperService`: consumes `SceneState`, draws weather overlays only while weather is enabled, animates active weather at a one-second cadence and otherwise redraws once per minute; scheduled redraw pauses when wallpaper is not visible.
-- `docs/ASSET_RESEARCH.md`: records candidate photographs, resolution, visual inspection, licensing and reasons for acceptance/rejection. No candidate image has been integrated.
+- `docs/ASSET_RESEARCH.md`: records candidate photographs, resolution, author, license, visual suitability and reasons for acceptance/rejection. No candidate image has been integrated.
 
 ## Photo research result
-- A 1,200 × 1,600 px 2006 photo by Dirk Schmidt shows running cascades without visible scaffolding, but is too low-resolution and the monument is too small for final use. It is a provisional layout/mask study candidate only; Commons lists GFDL and several CC BY-SA licenses.
-- A 2,133 × 3,200 px 2010 photo by W. Bulach has good portrait resolution but shows major restoration scaffolding and dry cascades; rejected.
-- 2020 and 2022 high-resolution portrait candidates also show restoration structures and/or dry cascades; rejected.
-- No production photo selected. Need a newer high-resolution photograph with active water, no scaffolding and a monument-dominant crop, or an own photo / explicit permission.
-- Every candidate and license detail is in `docs/ASSET_RESEARCH.md`.
+- Dirk Schmidt 2006: 1,200 × 1,600 px; running cascades, no visible scaffolding, but too low-resolution and monument too small. Provisional study only.
+- W. Bulach 2010: 2,133 × 3,200 px; restoration scaffolding and dry cascades; rejected.
+- Baummapper 2020 and New York-air 2022: high-resolution portrait candidates but restoration structures and/or dry cascades; rejected.
+- Dguendel 2024: 3,024 × 4,032 px, CC BY 4.0; modern, high-resolution image, but view is from Herkules down toward cascades rather than the desired front view with monument dominant. Optional water-detail reference only.
+- Jens Haines 2012 Aqueduct: 3,456 × 5,184 px, but metadata explicitly says no use without written permission despite Commons license metadata; do not use unless clarified in writing.
+- Einsamer Schütze 2018 files 069/070: high resolution, CC BY-SA 4.0; still open candidates because file descriptions do not identify their precise content and actual images have not yet been visually inspected.
+- No production photo selected. Full details and links are in `docs/ASSET_RESEARCH.md`.
 
 ## Provider / licensing notes
 - Nominatim public service requires an identifying User-Agent/Referer, visible attribution, caching, no autocomplete and a maximum request rate of one request per second for the application. Reassess suitability before public release.
 - Open-Meteo free API is for non-commercial use; weather data attribution under CC BY 4.0 must link to the provider/license. Commercial or advertising-supported distribution needs suitable plan/permission.
 - Provider policies and licenses must be rechecked before release.
-- CC BY-SA photo derivatives must be distributed under the same or compatible license; verify implications for the app/APK before choosing such an asset.
+- CC BY-SA derivatives require compatible share-alike licensing if distributed. The app is currently intended for personal use only; retain attribution and revisit obligations before sharing the APK or artwork.
 
 ## Known limitations
 - Wallpaper background remains placeholder gradient and text; no Herkules image integrated.
@@ -78,13 +81,14 @@ _Last updated: 2026-12-14_
 - Keep this handoff current.
 
 ## Next steps
-1. Find or obtain a high-resolution authentic photo without scaffolding, with flowing cascades and usable license/permission.
-2. Evaluate a portrait crop that enlarges Herkules/Oktogon while retaining visible cascades.
-3. Integrate the approved base photo and document attribution/license.
-4. Create precise water masks for the actual cascade paths and pools, plus protection masks for fixed stone/architecture/trees.
-5. Implement subtle masked water movement, spray/mist and separate day/night/weather grading.
-6. Validate postal-code resolution, review renderer battery use and localization on device.
-7. Ask before any build/test run.
+1. Visually inspect the open 2018 candidates and continue targeted searches for a high-resolution Herkules front view with flowing cascades and no scaffolding.
+2. If no suitable Commons image exists, obtain an own photo or explicit personal-use permission.
+3. Evaluate a portrait crop that enlarges Herkules/Oktogon while retaining visible cascades.
+4. Integrate the approved base photo and document attribution/license.
+5. Create precise water masks for the actual cascade paths and pools, plus protection masks for fixed stone/architecture/trees.
+6. Implement subtle masked water movement, spray/mist and separate day/night/weather grading.
+7. Validate postal-code resolution, review renderer battery use and localization on device.
+8. Ask before any build/test run.
 
 ## Verification log
 - 2026-12-14: Repository inspected; main head verified as `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`; `development` created from that baseline.
@@ -93,5 +97,6 @@ _Last updated: 2026-12-14_
 - 2026-12-14: Added immutable WMO-to-scene-state mapping and preliminary weather renderer.
 - 2026-12-14: Split geocoding from weather retrieval; cache coordinates by postal code; bound fallback cache to six hours; guard async callbacks against stale preferences.
 - 2026-12-14: Added German/English provider disclosure and visible OSM/Open-Meteo attribution.
-- 2026-12-14: Researched Wikimedia Commons photo candidates; rejected high-resolution restoration-era photos and documented the lower-resolution running-water candidate as provisional only.
+- 2026-12-14: Expanded Commons research: documented 2024 Dguendel candidate, 2012 Aqueduct rights warning and 2018 unresolved leads.
+- 2026-12-14: User confirmed personal-use-only intent.
 - 2026-12-14: No build, tests or GitHub Actions run. Compilation remains unverified.
