@@ -42,14 +42,41 @@ Die zuvor wiedergefundene Chat-Referenz ist generierte Konzeptkunst. Sie dient n
 - Lizenz: CC BY-SA 4.0.
 - Status: **Für das Produktionsmotiv abgelehnt** (Bauzustand und Komposition).
 
+### E. Dguendel — Blick vom Herkules zu den großen Kaskaden, 2. August 2024
+- Quelle: https://commons.wikimedia.org/wiki/File:Kassel,_Bergpark_Wilhelmsh%C3%B6he,_Blick_vom_Herkules_zu_den_gro%C3%9Fen_Kaskaden.jpg
+- Original: 3.024 × 4.032 px, JPEG.
+- Urheber: Dguendel; eigene Arbeit, Aufnahme mit iPhone 15 Pro Max.
+- Lizenz: CC BY 4.0 (Namensnennung, Lizenzlink, Änderungen angeben; keine ShareAlike-Pflicht).
+- Eignung: hohe Auflösung und aktuelle Aufnahme. Blickrichtung ist jedoch **vom Herkules hinunter zu den Kaskaden**; sie zeigt nicht die gewünschte Frontansicht mit Herkules/Oktogon als großem Hauptmotiv. Daher keine passende Produktionsbasis, aber ggf. Referenz für echte Kaskaden-/Wassertextur, falls das Bild selbst genügend Wasser zeigt.
+- Status: **Nicht als Hauptmotiv geeignet; Wasser-Detailprüfung optional.**
+
+### F. Jens Haines — Aquädukt während der Wasserspiele, 12. August 2012
+- Quelle: https://commons.wikimedia.org/wiki/File:1208_Bergpark_028.jpg
+- Original: 3.456 × 5.184 px, JPEG.
+- Urheber: Jens Haines.
+- Motiv: Aquädukt während der Wasserspiele, nicht Herkules-/Oktogon-Hauptansicht.
+- Commons weist CC BY-SA 3.0 aus, die Metadaten enthalten aber zusätzlich den Hinweis „Keine Nutzung ohne schriftl. Genehmigung“. Nicht verwenden, bis der Widerspruch mit dem Urheber geklärt ist.
+- Status: **Ausgeschlossen bis zur schriftlichen Klärung.**
+
+### G. Einsamer Schütze — Bergpark Wilhelmshöhe 2018 (069/070)
+- Quellen: https://commons.wikimedia.org/wiki/File:Bergpark_Wilhelmsh%C3%B6he_2018_069.jpg und https://commons.wikimedia.org/wiki/File:Bergpark_Wilhelmsh%C3%B6he_2018_070.jpg
+- Auflösungen: 3.456 × 2.304 px (069) und 2.304 × 3.456 px (070).
+- Urheber: Einsamer Schütze; beide Aufnahmen vom 9. September 2018.
+- Lizenz: CC BY-SA 4.0.
+- Die Dateibeschreibungen nennen nur „Bergpark Wilhelmshöhe“. Motivinhalt und Wasserbetrieb sind anhand der Textmetadaten nicht zuverlässig feststellbar; Sichtprüfung der eigentlichen Bilddateien steht aus.
+- Status: **Offene Prüfkandidaten, noch keine Eignungsbewertung.**
+
 ## Entscheidung
-Noch kein Foto als Produktionsbasis übernehmen. Die Kandidaten mit guter Auflösung zeigen Restaurierungszustände oder trockene Kaskaden; der Kandidat mit sichtbarem Wasser ist für moderne Hochkant-Displays zu niedrig aufgelöst und hat nicht die gewünschte Motivgewichtung.
+Noch kein Foto als Produktionsbasis übernehmen. Die Kandidaten mit sicher dokumentierter Frontansicht und hoher Auflösung zeigen Restaurierungszustände oder trockene Kaskaden. Andere aktuelle Fotos zeigen die falsche Blickrichtung oder ein anderes Bauwerk. Der Kandidat mit sichtbarem Wasser und passender Frontansicht ist für moderne Hochkant-Displays zu niedrig aufgelöst und hat nicht die gewünschte Motivgewichtung.
+
+Der private Einsatz ist ausschließlich für den Nutzer vorgesehen. Das reduziert die praktische Verteilungs-/Lizenzkomplexität, ersetzt aber nicht die Beachtung der Rechte und Lizenzbedingungen. Urheber und Lizenz werden auch bei privater Integration sauber dokumentiert; falls APK oder Bilddatei jemals weitergegeben werden, sind die jeweiligen Bedingungen vorher erneut zu prüfen.
 
 Nächster sinnvoller Weg:
-1. Eine neuere, hochauflösende Aufnahme ohne Baugerüste und mit laufenden Kaskaden suchen oder eine eigene Aufnahme / ausdrückliche Nutzungserlaubnis beschaffen.
-2. Lizenz vor Download und Einbindung prüfen; Urheber, Quellseite, Lizenzversion und Änderungen dauerhaft dokumentieren.
-3. Erst danach einen nicht-destruktiven Hochkant-Crop testen, bei dem Herkules/Oktogon größer erscheinen, ohne die Kaskaden vollständig zu verlieren.
-4. Präzise Wasser-Masken separat erstellen. Architektur, Statue, Felsen, Wege und Bäume bleiben in einer unveränderten Basisebene.
+1. Die offenen 2018er Kandidaten visuell prüfen und gezielt weitere Bilder mit Herkules-Frontansicht plus laufenden Kaskaden suchen.
+2. Falls keine passende frei nutzbare Aufnahme existiert, eigene Aufnahme oder ausdrückliche private Nutzungserlaubnis beschaffen.
+3. Lizenz vor Einbindung prüfen; Urheber, Quellseite, Lizenzversion und Änderungen dauerhaft dokumentieren.
+4. Nicht-destruktiven Hochkant-Crop testen, bei dem Herkules/Oktogon größer erscheinen, ohne Kaskaden vollständig zu verlieren.
+5. Präzise Wasser-Masken separat erstellen. Architektur, Statue, Felsen, Wege und Bäume bleiben in einer unveränderten Basisebene.
 
 ## Technische Asset-Pipeline
 - Originalfoto unverändert und mit Quellen-/Lizenznachweis archivieren.
@@ -62,4 +89,4 @@ Nächster sinnvoller Weg:
 - Android-Texturen passend zur Displayauflösung skalieren und GPU-/Speicherbedarf prüfen; keine großen Bitmaps pro Frame neu dekodieren.
 
 ## Lizenzhinweis
-CC BY erlaubt Bearbeitung mit Namensnennung und Lizenzhinweis. CC BY-SA verlangt zusätzlich, dass bearbeitete Fassungen unter derselben oder einer kompatiblen Lizenz geteilt werden. Vor Veröffentlichung ist zu prüfen, wie die Lizenz des Bild-Derivats im Verhältnis zur App und zum APK-Paket erfüllt wird. Keine der hier recherchierten Dateien wurde in den App-Quellcode übernommen.
+CC BY erlaubt Bearbeitung mit Namensnennung und Lizenzhinweis. CC BY-SA verlangt zusätzlich, dass bearbeitete Fassungen unter derselben oder einer kompatiblen Lizenz geteilt werden. Bei unklaren oder widersprüchlichen Metadaten keine Nutzung vor schriftlicher Klärung. Keine der hier recherchierten Dateien wurde in den App-Quellcode übernommen.
