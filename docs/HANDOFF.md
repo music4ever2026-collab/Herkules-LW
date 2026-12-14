@@ -6,70 +6,78 @@ _Last updated: 2026-12-14_
 
 - GitHub: https://github.com/music4ever2026-collab/Herkules-LW
 - Active branch: `development`
-- Protected-by-convention branch: `main` — do not modify without explicit user instruction.
+- `main` remains untouched.
 - Main baseline: `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`
-- Development was created from that exact main commit.
-- Current development head at last inspection: `b3ea496a82ee95913a9d561c170c80b38c6d86ea`
-- Initial repository contained only `readme.md`.
+- Current development head before this handoff update: `ccb8b8295ab990836fabb263e73407e74b9fd424`
 - No build, workflow, or test has been started.
 
-## Product definition
+## Confirmed product requirements
 
-A native Android live wallpaper featuring the Herkules monument and cascades in Kassel. The scene changes smoothly with local time and optionally with real weather fetched for a user-entered postal code.
+- Native Android live wallpaper showing the Herkules monument and cascades in Kassel.
+- Photorealistic artwork with balanced trees left/right and clearly visible waterfall.
+- Weather location is selected by a German postal code entered by the user in Settings; no GPS permission.
+- Weather effects have an explicit On/Off switch.
+- Weather OFF means no weather polling and no weather-driven effects; the time-of-day scene continues independently.
+- User may change postal code; changing it invalidates cached weather.
+- Day cycle: dawn, daylight, sunset and night.
+- Battery-conscious rendering and refresh behavior.
+- All UI strings resource-based and translatable from the beginning.
 
-### Confirmed user requirements
+## Implemented so far
 
-- Weather location comes from a postal code entered by the user in app settings.
-- Weather effects can be switched on or off in Settings.
-- When weather is off, the wallpaper remains time-of-day dependent (dawn/day/sunset/night) but has no weather effects.
-- User chooses whether to use weather effects.
-- The Herkules artwork should have a balanced tree line left/right and a clearly visible waterfall.
-- Photorealistic look is preferred.
-- Battery use must be kept low.
-- UI text should be localizable from the beginning.
-
-## Current implementation
-
-- Native Android Gradle project skeleton created.
-- Android manifest declares a launcher settings activity and a live WallpaperService.
-- Initial settings screen persists the weather-enabled preference and a five-digit German postal code.
+- Native Android Gradle project skeleton.
+- Launcher settings activity and WallpaperService declaration.
+- Settings screen persists weather On/Off and a five-digit postal code.
 - Postal-code input is disabled when weather is switched off.
-- German default strings and an English resource set are present.
-- Initial wallpaper service draws a time-dependent sky gradient as a placeholder.
-- The final Herkules artwork is not integrated yet.
-- Weather provider, postal-code geocoding, weather overlays, cache, scheduler, and renderer integration are not implemented yet.
-- The settings toggle is persisted but is not yet connected to weather fetching/rendering; this wiring remains required.
+- German and English string resources.
+- Internet permission added for weather retrieval.
+- `WeatherClient`: resolves the entered postal code using Open-Meteo geocoding and requests current temperature + WMO weather code.
+- `WeatherRepository`: background executor, 30-minute cache/refresh interval, cached fallback, and a hard preference gate before requesting weather.
+- Wallpaper service checks the weather switch, refreshes periodically while visible, and clears its in-memory weather state when weather is off.
+- Postal-code changes clear the stored weather cache.
+- Handoff and architecture documents created.
+
+## Known limitations / not yet complete
+
+- Current wallpaper rendering is still a placeholder gradient and text; no Herkules image has been integrated.
+- Weather is currently represented only by a temperature/WMO-code text line; rain, snow, fog, cloud, lightning and other visual effects are not implemented.
+- Daylight timing is currently a simple hour-based approximation, not a proper solar calculation for Kassel.
+- Weather refresh lifecycle and cache behavior need further review, especially immediate refresh after toggling weather back on.
+- Postal-code geocoding uses a place-name search query and must be validated against real German postal codes; a dedicated postal-code dataset/provider may be more reliable.
+- Provider attribution, terms and privacy disclosure need to be reviewed before release.
+- Source has not been compile-verified; no build or tests have been run.
 
 ## Non-negotiable behavior
 
-1. Weather OFF must stop weather refreshes and remove weather-driven overlays.
-2. Day/night transitions must continue independently of weather availability.
-3. Postal code changes must invalidate the previous location/weather cache.
-4. Network failure must not break wallpaper rendering.
-5. Cached weather may be shown only while weather is enabled; otherwise show no weather effect.
-6. No permission for device location is required for the postal-code workflow.
+1. Weather OFF must stop future weather requests and remove weather-driven overlays.
+2. Day/night transitions must continue when weather is disabled or unavailable.
+3. Postal-code changes invalidate prior location/weather cache.
+4. Network failures must never break wallpaper rendering.
+5. Cached weather is usable only while weather is enabled.
+6. No device location permission for the postal-code workflow.
 7. Do not claim tests/builds passed unless actually verified.
 
 ## Project rules
 
-- Only work on `development`.
-- Never change `main` without explicit approval.
-- Fetch current state/SHA before editing existing files.
-- Do not start GitHub Actions or builds without the user's explicit approval.
-- Keep this handoff current as work progresses.
+- Work only on `development`.
+- Never change `main` unless explicitly instructed.
+- Fetch current state and SHA before editing existing files.
+- Do not start GitHub Actions or builds without explicit approval; user runs builds to conserve build minutes.
+- Keep this handoff current.
 
-## Next implementation stages
+## Next steps
 
-1. Complete settings behavior and connect the weather toggle to the renderer/service lifecycle.
-2. Implement postal-code resolution and weather provider with caching, throttling and offline handling.
-3. Implement a proper time-of-day scene controller independent of weather.
-4. Integrate the final Herkules artwork and animate water/clouds/weather overlays.
-5. Add translations, accessibility and battery/performance safeguards.
-6. Review source, then ask before any build/test run.
+1. Review and improve postal-code resolution accuracy.
+2. Implement proper solar sunrise/sunset/twilight calculations for Kassel.
+3. Add a scene-state model mapping WMO conditions to weather visuals.
+4. Integrate the final Herkules artwork and animate waterfall/clouds/weather overlays.
+5. Refine Settings UI and add status/last-update feedback.
+6. Review performance, lifecycle, localization and privacy.
+7. Ask before any build/test run.
 
 ## Verification log
 
 - 2026-12-14: Repository inspected; main head verified as `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`.
 - 2026-12-14: `development` created from the verified main head.
-- 2026-12-14: Project documentation and initial Android skeleton committed to `development`.
-- 2026-12-14: No build or test run; source has not yet been compile-verified.
+- 2026-12-14: Initial Android project, settings, weather client/repository and service integration committed to `development`.
+- 2026-12-14: No build or test run; source remains unverified by compilation.
