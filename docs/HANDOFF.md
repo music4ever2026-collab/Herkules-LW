@@ -21,6 +21,8 @@ _Last updated: 2026-12-14_
 - User confirms the app is intended for personal use only, not public distribution. Still preserve source/license attribution and verify conditions before integrating any image; revisit licensing if the APK or artwork is ever shared.
 
 ## Visual direction — agreed
+- On 2026-12-14 the user explicitly approved the centered portrait concept composition: Herkules statue, Oktogon/pyramid and cascade axis aligned on the visual centerline; balanced tree framing left/right; monument remains the dominant focal point.
+- The latest centered AI concept is the approved art-direction target. It is generated concept art, not a photograph, not a historically verified reconstruction and not yet integrated into the app. Preserve the composition, but validate every architectural feature against real Bergpark references before production.
 - The recovered portrait reference is generated concept art, not a verified original photo or production asset.
 - Statue and Oktogon should be noticeably larger and more imposing than in cascade-dominant compositions.
 - Cascades remain visible but subordinate; balanced trees frame the scene.
@@ -43,6 +45,7 @@ _Last updated: 2026-12-14_
 - `docs/ASSET_RESEARCH.md`: records candidate photographs, resolution, author, license, visual suitability and reasons for acceptance/rejection. No candidate image has been integrated.
 
 ## Photo research result
+- User-approved centered concept direction now exists as a generated preview: central monument/cascade axis, balanced left/right trees and strong Herkules prominence. It is a composition reference only; do not describe it as a retouched original photograph.
 - Dirk Schmidt 2006: 1,200 × 1,600 px; running cascades, no visible scaffolding, but too low-resolution and monument too small. Provisional study only.
 - W. Bulach 2010: 2,133 × 3,200 px; restoration scaffolding and dry cascades; rejected.
 - Baummapper 2020 and New York-air 2022: high-resolution portrait candidates but restoration structures and/or dry cascades; rejected.
@@ -82,9 +85,9 @@ _Last updated: 2026-12-14_
 
 ## Next steps
 1. Visually inspect the open 2018 candidates and continue targeted searches for a high-resolution Herkules front view with flowing cascades and no scaffolding.
-2. If no suitable Commons image exists, obtain an own photo or explicit personal-use permission.
-3. Evaluate a portrait crop that enlarges Herkules/Oktogon while retaining visible cascades.
-4. Integrate the approved base photo and document attribution/license.
+2. Use the user-approved centered concept as the composition target; do not use generated architecture as a substitute for verified real details.
+3. If no suitable Commons image exists, obtain an own photo or explicit personal-use permission; alternatively use a suitable real base photo and carefully retouch only removable obstructions.
+4. Prepare a high-resolution portrait master and verify the actual Herkules/Oktogon/cascade geometry against reference photographs.
 5. Create precise water masks for the actual cascade paths and pools, plus protection masks for fixed stone/architecture/trees.
 6. Implement subtle masked water movement, spray/mist and separate day/night/weather grading.
 7. Validate postal-code resolution, review renderer battery use and localization on device.
@@ -99,4 +102,5 @@ _Last updated: 2026-12-14_
 - 2026-12-14: Added German/English provider disclosure and visible OSM/Open-Meteo attribution.
 - 2026-12-14: Expanded Commons research: documented 2024 Dguendel candidate, 2012 Aqueduct rights warning and 2018 unresolved leads.
 - 2026-12-14: User confirmed personal-use-only intent.
+- 2026-12-14: User approved the centered AI concept composition as the visual target; it remains concept art only and is not yet a production image.
 - 2026-12-14: No build, tests or GitHub Actions run. Compilation remains unverified.
