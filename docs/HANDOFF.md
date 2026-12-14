@@ -8,7 +8,7 @@ _Last updated: 2026-12-14_
 - Active branch: `development`
 - `main` remains untouched.
 - Main baseline: `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`
-- Current development head before this handoff update: `ccb8b8295ab990836fabb263e73407e74b9fd424`
+- Development head before this handoff update: `8a048066175ae4ce6a834894d969480c4455aa63`
 - No build, workflow, or test has been started.
 
 ## Confirmed product requirements
@@ -31,9 +31,12 @@ _Last updated: 2026-12-14_
 - Postal-code input is disabled when weather is switched off.
 - German and English string resources.
 - Internet permission added for weather retrieval.
-- `WeatherClient`: resolves the entered postal code using Open-Meteo geocoding and requests current temperature + WMO weather code.
+- `WeatherClient`: resolves a German postal code through Nominatim's structured `postalcode` search restricted to Germany, then requests current temperature + WMO weather code from Open-Meteo.
+- Nominatim requests identify the app with a User-Agent. Lookup occurs only as part of the throttled weather refresh, not as autocomplete.
 - `WeatherRepository`: background executor, 30-minute cache/refresh interval, cached fallback, and a hard preference gate before requesting weather.
 - Wallpaper service checks the weather switch, refreshes periodically while visible, and clears its in-memory weather state when weather is off.
+- `SolarClock`: offline solar-elevation approximation for the fixed Herkules scene coordinates in Kassel, using Europe/Berlin local time and a smooth daylight/twilight blend. It is independent of the entered weather postal code.
+- Wallpaper sky gradient now uses the continuous solar daylight factor instead of fixed clock-hour bands.
 - Postal-code changes clear the stored weather cache.
 - Handoff and architecture documents created.
 
@@ -41,10 +44,11 @@ _Last updated: 2026-12-14_
 
 - Current wallpaper rendering is still a placeholder gradient and text; no Herkules image has been integrated.
 - Weather is currently represented only by a temperature/WMO-code text line; rain, snow, fog, cloud, lightning and other visual effects are not implemented.
-- Daylight timing is currently a simple hour-based approximation, not a proper solar calculation for Kassel.
+- Solar timing is an offline NOAA-style solar-position approximation, not a high-precision astronomical ephemeris; it is intended for smooth scene lighting.
+- Postal-code lookup and representative coordinates still need validation against a range of real German postal codes.
+- Public Nominatim usage requires visible OpenStreetMap attribution and strict compliance with its usage policy; attribution and privacy disclosure are not yet present in the app UI.
 - Weather refresh lifecycle and cache behavior need further review, especially immediate refresh after toggling weather back on.
-- Postal-code geocoding uses a place-name search query and must be validated against real German postal codes; a dedicated postal-code dataset/provider may be more reliable.
-- Provider attribution, terms and privacy disclosure need to be reviewed before release.
+- Open-Meteo attribution and provider terms/privacy disclosure need review before release.
 - Source has not been compile-verified; no build or tests have been run.
 
 ## Non-negotiable behavior
@@ -67,12 +71,12 @@ _Last updated: 2026-12-14_
 
 ## Next steps
 
-1. Review and improve postal-code resolution accuracy.
-2. Implement proper solar sunrise/sunset/twilight calculations for Kassel.
-3. Add a scene-state model mapping WMO conditions to weather visuals.
-4. Integrate the final Herkules artwork and animate waterfall/clouds/weather overlays.
+1. Validate postal-code resolution against representative German postal codes and decide how to cache resolved coordinates separately from weather.
+2. Add a scene-state model mapping WMO conditions to weather visuals, with a hard weather-enabled gate.
+3. Integrate the final Herkules artwork and animate waterfall/clouds/weather overlays.
+4. Add required Nominatim/OpenStreetMap and Open-Meteo attribution plus clear privacy/provider disclosure.
 5. Refine Settings UI and add status/last-update feedback.
-6. Review performance, lifecycle, localization and privacy.
+6. Review weather-toggle lifecycle, performance, localization and privacy.
 7. Ask before any build/test run.
 
 ## Verification log
@@ -80,4 +84,5 @@ _Last updated: 2026-12-14_
 - 2026-12-14: Repository inspected; main head verified as `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`.
 - 2026-12-14: `development` created from the verified main head.
 - 2026-12-14: Initial Android project, settings, weather client/repository and service integration committed to `development`.
+- 2026-12-14: Structured German postal-code lookup and continuous Kassel solar-light calculation committed to `development`.
 - 2026-12-14: No build or test run; source remains unverified by compilation.
