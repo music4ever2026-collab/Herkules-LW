@@ -2,8 +2,10 @@ package de.herkuleslw;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.text.Html;
 import android.text.InputFilter;
 import android.text.InputType;
+import android.text.method.LinkMovementMethod;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -67,6 +69,24 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         statusParams.topMargin = dp(12);
         root.addView(statusText, statusParams);
+
+        TextView providerInfo = new TextView(this);
+        providerInfo.setText(R.string.provider_info);
+        providerInfo.setTextSize(13);
+        LinearLayout.LayoutParams providerParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        providerParams.topMargin = dp(24);
+        root.addView(providerInfo, providerParams);
+
+        TextView attribution = new TextView(this);
+        attribution.setText(Html.fromHtml(getString(R.string.data_attribution),
+                Html.FROM_HTML_MODE_LEGACY));
+        attribution.setTextSize(13);
+        attribution.setMovementMethod(LinkMovementMethod.getInstance());
+        LinearLayout.LayoutParams attributionParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        attributionParams.topMargin = dp(14);
+        root.addView(attribution, attributionParams);
 
         weatherSwitch.setOnCheckedChangeListener((button, enabled) -> {
             prefs.edit().putBoolean(KEY_WEATHER_ENABLED, enabled).apply();
