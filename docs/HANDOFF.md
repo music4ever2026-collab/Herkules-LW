@@ -41,7 +41,7 @@ _Last updated: 2026-12-14_
 - Wallpaper sky gradient uses the continuous solar daylight factor.
 - `SceneState`: immutable renderer-facing snapshot mapping WMO codes to clear/cloud, fog, drizzle, rain, snow, freezing precipitation and thunderstorm with normalized intensity.
 - `SceneRenderer`: preliminary weather overlays for clouds, fog, drizzle/rain, snow, freezing precipitation and thunderstorms. No synthetic waterfall or landscape.
-- `HerkulesWallpaperService`: consumes `SceneState`, draws weather overlays only while weather is enabled, animates active weather at a one-second cadence and otherwise redraws once per minute; scheduled redraw pauses when wallpaper is not visible.
+- `HerkulesWallpaperService`: consumes `SceneState`, supports a resource-backed photographic base scene with center crop and solar grade, draws weather overlays only while weather is enabled, animates active weather at a one-second cadence and otherwise redraws once per minute; scheduled redraw pauses when wallpaper is not visible.
 - `docs/ASSET_RESEARCH.md`: records candidate photographs, resolution, author, license, visual suitability and reasons for acceptance/rejection. No candidate image has been integrated.
 
 ## Photo research result
@@ -61,7 +61,8 @@ _Last updated: 2026-12-14_
 - CC BY-SA derivatives require compatible share-alike licensing if distributed. The app is currently intended for personal use only; retain attribution and revisit obligations before sharing the APK or artwork.
 
 ## Known limitations
-- Wallpaper background remains placeholder gradient and text; no Herkules image integrated.
+- The user-approved 1024 × 1536 portrait artwork is confirmed as the visual master, but is not yet committed under `app/src/main/res/drawable-nodpi/herkules_wallpaper.webp`; the current renderer therefore still uses its fallback until the image resource is integrated.
+- Wallpaper engine now supports an optional `drawable/herkules_wallpaper` base image, center-cropped around the agreed centerline, with a restrained solar day/night grade. If the drawable is absent, the previous gradient fallback remains. The approved artwork file itself has not yet been added to the Android resources.
 - Weather overlays are preliminary generic layers and need device review.
 - No real cascade masks or water animation exist yet.
 - Solar timing is an offline approximation.
@@ -84,6 +85,7 @@ _Last updated: 2026-12-14_
 - Keep this handoff current.
 
 ## Next steps
+1. Add the user-approved 1024 × 1536 artwork as `app/src/main/res/drawable-nodpi/herkules_wallpaper.webp` (or a correctly named drawable resource) and verify the image is center-cropped symmetrically on tall phone displays.
 1. Continue targeted searches for a high-resolution Herkules front view with flowing cascades and no scaffolding; the 2018 069/070 pair has now been visually rejected.
 2. Use the user-approved centered concept as the composition target; do not use generated architecture as a substitute for verified real details.
 3. If no suitable Commons image exists, obtain an own photo or explicit personal-use permission; alternatively use a suitable real base photo and carefully retouch only removable obstructions.
@@ -102,6 +104,6 @@ _Last updated: 2026-12-14_
 - 2026-12-14: Added German/English provider disclosure and visible OSM/Open-Meteo attribution.
 - 2026-12-14: Expanded Commons research: documented 2024 Dguendel candidate, 2012 Aqueduct rights warning and 2018 unresolved leads.
 - 2026-12-14: User confirmed personal-use-only intent.
-- 2026-12-14: User approved the centered AI concept composition as the visual target; it remains concept art only and is not yet a production image.
+- 2026-12-14: User approved the supplied centered 1024 × 1536 AI artwork as the definitive personal-use visual master; it is not a documentary photograph. Renderer support for the base image and day/night grading was added, but the binary asset still needs integration.
 - 2026-12-14: Visually inspected Einsamer Schütze 2018 069/070; both show the Great Fountain and distant hillside rather than the desired cascade/monument composition; rejected.
-- 2026-12-14: No build, tests or GitHub Actions run. Compilation remains unverified.
+- 2026-12-14: Added optional photo-base loading, symmetric center crop and subtle day/night color grading to the wallpaper service. No image binary integrated yet. No build, tests or GitHub Actions run; compilation remains unverified.
