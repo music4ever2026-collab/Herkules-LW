@@ -11,4 +11,6 @@
     <string name="weather_enabled_hint">On: weather for the saved postal code.</string>
     <string name="postal_code_invalid">Enter a valid five-digit German postal code.</string>
     <string name="postal_code_saved">Postal code saved.</string>
+    <string name="provider_info">Your entered postal code is resolved to a place once. The coordinates are stored and used to request current weather data. No GPS location is collected. While weather effects are enabled, the postal code and coordinates are sent to the services listed below.</string>
+    <string name="data_attribution">Geocoding: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Weather data: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0).</string>
 </resources>
