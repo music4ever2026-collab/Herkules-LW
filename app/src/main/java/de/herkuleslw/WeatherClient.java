@@ -10,8 +10,17 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
-/** Network-only weather client. Call from a worker thread, never from the wallpaper draw loop. */
+/** Network-only geocoding and weather client. Always call from a worker thread. */
 final class WeatherClient {
+    static final class Location {
+        final double latitude;
+        final double longitude;
+        Location(double latitude, double longitude) {
+            this.latitude = latitude;
+            this.longitude = longitude;
+        }
+    }
+
     static final class Weather {
         final double temperatureC;
         final int weatherCode;
@@ -23,25 +32,25 @@ final class WeatherClient {
 
     private WeatherClient() {}
 
-    static Weather fetchForGermanPostalCode(String postalCode) throws Exception {
+    static Location resolveGermanPostalCode(String postalCode) throws Exception {
         if (postalCode == null || !postalCode.matches("\\d{5}")) {
             throw new IllegalArgumentException("Invalid German postal code");
         }
-
-        // Structured postal-code lookup avoids treating a numeric postcode as a place name.
         String encoded = URLEncoder.encode(postalCode, StandardCharsets.UTF_8.name());
         JSONArray locations = getJsonArray("https://nominatim.openstreetmap.org/search?postalcode="
                 + encoded + "&country=Germany&countrycodes=de&format=jsonv2&limit=1");
         if (locations.length() == 0) {
             throw new IllegalStateException("Postal code could not be resolved");
         }
-
         JSONObject location = locations.getJSONObject(0);
-        double latitude = Double.parseDouble(location.getString("lat"));
-        double longitude = Double.parseDouble(location.getString("lon"));
-        String weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + latitude
-                + "&longitude=" + longitude + "&current=temperature_2m,weather_code"
-                + "&timezone=auto";
+        return new Location(Double.parseDouble(location.getString("lat")),
+                Double.parseDouble(location.getString("lon")));
+    }
+
+    static Weather fetchForCoordinates(Location location) throws Exception {
+        String weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude="
+                + location.latitude + "&longitude=" + location.longitude
+                + "&current=temperature_2m,weather_code&timezone=auto";
         JSONObject forecast = getJsonObject(weatherUrl);
         JSONObject current = forecast.getJSONObject("current");
         return new Weather(current.getDouble("temperature_2m"),
