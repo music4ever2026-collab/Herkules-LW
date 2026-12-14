@@ -22,8 +22,7 @@ _Last updated: 2026-12-15_
 
 ## Visual direction — agreed
 - On 2026-12-14 the user explicitly approved the centered portrait concept composition: Herkules statue, Oktogon/pyramid and cascade axis aligned on the visual centerline; balanced tree framing left/right; monument remains the dominant focal point.
-- The latest centered AI concept is the approved art-direction target. It is generated concept art, not a photograph, not a historically verified reconstruction and not yet integrated into the app. Preserve the composition, but validate every architectural feature against real Bergpark references before production.
-- The recovered portrait reference is generated concept art, not a verified original photo or production asset.
+- The centered AI artwork supplied by the user is the approved visual master for personal use and is integrated as the app's wallpaper base. It is generated concept art, not a documentary photograph or historically verified reconstruction. Preserve the approved composition; do not replace or redesign it without the user's request.
 - Statue and Oktogon should be noticeably larger and more imposing than in cascade-dominant compositions.
 - Cascades remain visible but subordinate; balanced trees frame the scene.
 - Keep the real statue, architecture, rocks, paths and trees stable. Animate only water, subtle spray/mist, clouds and weather.
