@@ -40,7 +40,7 @@ _Last updated: 2026-12-15_
 - `SolarClock`: offline solar-elevation approximation for Kassel coordinates, using Europe/Berlin local time; independent of the weather postal code.
 - Wallpaper sky gradient uses the continuous solar daylight factor.
 - `SceneState`: immutable renderer-facing snapshot mapping WMO codes to clear/cloud, fog, drizzle, rain, snow, freezing precipitation and thunderstorm with normalized intensity.
-- `SceneRenderer`: preliminary weather overlays for clouds, fog, drizzle/rain, snow, freezing precipitation and thunderstorms. Added a first-pass cascade-water polygon mask in master-image coordinates with very subtle moving white specular glints; this is a visual prototype, not yet a pixel-accurate segmentation mask.
+- `SceneRenderer`: preliminary weather overlays for clouds, fog, drizzle/rain, snow, freezing precipitation and thunderstorms. Five separate cached cascade masks confine subtle moving highlights to the waterfall curtains; mask geometry and spray remain visual approximations pending on-device review.
 - `HerkulesWallpaperService`: consumes `SceneState`, loads the resource-backed base scene with center crop and solar grade, renders the masked water shimmer and weather overlays, and redraws at 125 ms while visible; the entire loop pauses when the wallpaper is not visible.
 - `docs/ASSET_RESEARCH.md`: records candidate photographs, resolution, author, license, visual suitability and reasons for acceptance/rejection. The user-approved generated personal-use artwork is now integrated as the wallpaper base resource; it is not a documentary photograph.
 
@@ -64,7 +64,7 @@ _Last updated: 2026-12-15_
 - The approved artwork is present in `app/src/main/res/drawable-nodpi/herkules_wallpaper.webp` on `development` (GitHub reports 3,854,648 bytes); the uploaded source is 1024 × 1536 px. The service loads the matching drawable resource. Device rendering and crop behavior still need user verification.
 - Wallpaper engine loads `R.drawable.herkules_wallpaper` by resource name from `drawable-nodpi`, center-crops symmetrically around the agreed centerline, and applies a restrained solar day/night grade. The previous gradient is only a fallback if the resource cannot be loaded.
 - Weather overlays are preliminary generic layers and need device review.
-- The first broad cascade mask has been replaced by five separate narrow polygon masks for the visible waterfall curtains. Fine, low-alpha vertical and horizontal highlights drift downward inside each mask at varied speeds, with slight lateral sway and brightness pulses to avoid a mechanical pattern. Very soft, low-alpha radial spray puffs drift subtly just below the five waterfall drops. These are lightweight visual approximations, not pixel-accurate segmentation or fluid simulation; inspect on-device before claiming natural realism.
+- The first broad cascade mask has been replaced by five separate narrow polygon masks for the visible waterfall curtains. Fine, low-alpha vertical and horizontal highlights drift downward inside each mask at varied speeds, with slight lateral sway and brightness pulses. Very soft radial spray puffs drift below the five drops. Mask Paths and drop-coordinate arrays are now initialized once and reused, avoiding repeated geometry/array creation on every animation frame. These remain visual approximations, not pixel-accurate segmentation or fluid simulation; inspect on-device before claiming natural realism. Pool/stone terraces are deliberately not animated yet, so the existing geometry is not accidentally painted over.
 - Solar timing is an offline approximation.
 - Postal-code resolution needs validation across representative German postal codes.
 - Source has not been compile-verified; no build or tests have been run.
@@ -86,8 +86,8 @@ _Last updated: 2026-12-15_
 
 ## Next steps
 1. Inspect the uploaded WebP in the repository and verify visual integrity/dimensions; check center crop on tall phone displays.
-2. Refine the first-pass water mask into separate precise cascade and pool masks plus protection masks for all stonework, statue, trees and paths.
-3. Inspect and tune the low-alpha spray puffs and variable-speed water shimmer on-device; improve localized flow while keeping all architecture and landscape fixed.
+2. Inspect the five cached waterfall masks, variable-speed shimmer and low-alpha spray on-device; tune widths and flow paths against the approved artwork.
+3. Only after visual inspection, define precise calm-pool masks and stonework protection regions so terraces, statue, trees and paths remain untouched.
 4. Tune the 125 ms visible-only redraw cadence for battery use and visual smoothness.
 5. Refine day/night and weather grading; validate postal-code resolution and localization.
 6. Ask before any build/test run.
@@ -110,3 +110,4 @@ _Last updated: 2026-12-15_
 - 2026-12-15: Replaced the single broad cascade corridor with five separate waterfall-run masks and subtle downward-moving highlights; committed on `development`. No build, tests or GitHub Actions run.
 - 2026-12-15: Added subtle radial-gradient spray puffs below each of the five cascade drops, with slow lateral drift; updated renderer documentation. No build, tests or GitHub Actions run.\n
 - 2026-12-15: Varied cascade streak speeds, subtle lateral sway and low-amplitude brightness pulses; moved per-frame band constants out of the render loop to reduce allocations. No build, tests or GitHub Actions run.
+- 2026-12-15: Cached the five immutable cascade Paths and spray/drop coordinate arrays instead of rebuilding geometry on each frame; kept pool/stone terraces untouched pending device inspection. No build, tests or GitHub Actions run.
