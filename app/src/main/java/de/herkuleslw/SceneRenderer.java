@@ -6,11 +6,13 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RadialGradient;
-import android.graphics.Shader;
 
 /** Lightweight atmospheric and cascade animation layers over the approved scene. */
 final class SceneRenderer {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final float[] FALL_TOP = {773f, 916f, 1022f, 1177f, 1330f};
+    private static final float[] FALL_HEIGHT = {122f, 112f, 136f, 138f, 130f};
+    private static final int[] FALL_STREAKS = {10, 11, 14, 18, 22};
 
 
     /**
@@ -42,7 +44,7 @@ final class SceneRenderer {
             polygon(new float[] {274,1330, 750,1330, 738,1362, 716,1400,
                     690,1437, 665,1460, 360,1460, 334,1437, 308,1400, 286,1362})
         };
-        long phase = nowMillis / 115L;
+        double seconds = nowMillis / 1000.0;
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
@@ -51,27 +53,32 @@ final class SceneRenderer {
             int bandSave = canvas.save();
             canvas.clipPath(falls[band]);
 
-            float top = new float[] {773, 916, 1022, 1177, 1330}[band];
-            float height = new float[] {122, 112, 136, 138, 130}[band];
-            int streaks = new int[] {10, 11, 14, 18, 22}[band];
+            float top = FALL_TOP[band];
+            float height = FALL_HEIGHT[band];
+            int streaks = FALL_STREAKS[band];
 
             // Fine, broken vertical reflections drift down with the water.
             for (int i = 0; i < streaks; i++) {
-                float x = 300f + positiveMod(i * 43.7f + band * 29.3f, 430f);
-                float y = top + positiveMod(i * 31.9f + phase * (1.45f + (i % 3) * 0.22f), height);
+                double speed = 25.0 + (i % 5) * 6.5 + band * 1.8;
+                float baseX = 300f + positiveMod(i * 43.7f + band * 29.3f, 430f);
+                float sway = (float) Math.sin(seconds * (0.7 + (i % 4) * 0.13) + i * 1.9) * (1.2f + band * 0.35f);
+                float x = baseX + sway;
+                float y = top + positiveMod(i * 31.9f + (float) (seconds * speed), height);
                 float length = 5.5f + (i % 4) * 2.4f;
-                int alpha = 17 + (i % 4) * 5;
+                float pulse = 0.72f + 0.28f * (float) Math.sin(seconds * (1.1 + (i % 3) * 0.2) + i);
+                int alpha = Math.round((17 + (i % 4) * 5) * pulse);
                 paint.setColor(Color.argb(alpha, 255, 255, 250));
                 paint.setStrokeWidth(0.9f + (i % 3) * 0.35f);
-                canvas.drawLine(x, y, x + ((i % 3) - 1) * 0.8f,
+                canvas.drawLine(x, y, x + ((i % 3) - 1) * 0.8f + sway * 0.08f,
                         y + length, paint);
             }
 
             // A few very faint horizontal glints suggest broken water edges.
             for (int i = 0; i < 5; i++) {
-                float x = 330f + positiveMod(i * 79f + band * 37f + phase * 0.16f, 360f);
-                float y = top + positiveMod(i * 23f + phase * 0.34f, height);
-                paint.setColor(Color.argb(12 + (i % 3) * 4, 255, 255, 255));
+                float x = 330f + positiveMod(i * 79f + band * 37f + (float) (seconds * (2.5 + i * 0.35)), 360f);
+                float y = top + positiveMod(i * 23f + (float) (seconds * (8.0 + i * 1.3)), height);
+                int glintAlpha = 10 + (i % 3) * 4 + Math.round(3f * (float) Math.sin(seconds * 1.4 + i));
+                paint.setColor(Color.argb(glintAlpha, 255, 255, 255));
                 paint.setStrokeWidth(1.0f);
                 canvas.drawLine(x, y, x + 8f + (i % 3) * 3f, y + 0.5f, paint);
             }
@@ -87,10 +94,10 @@ final class SceneRenderer {
         float[] dropHalfWidth = {38f, 42f, 54f, 118f, 142f};
         for (int tier = 0; tier < dropY.length; tier++) {
             for (int puff = 0; puff < 3; puff++) {
-                float drift = (float) Math.sin((nowMillis / 850.0) + tier * 1.7 + puff) * 5.5f;
+                float drift = (float) Math.sin(seconds * (0.65 + tier * 0.08) + tier * 1.7 + puff) * 5.5f;
                 float spread = (puff - 1) * dropHalfWidth[tier] * 0.48f;
                 float cx = dropCenterX[tier] + spread + drift;
-                float cy = dropY[tier] + 4f + (float) Math.sin(nowMillis / 620.0 + puff) * 2f;
+                float cy = dropY[tier] + 4f + (float) Math.sin(seconds * 1.1 + puff) * 2f;
                 float radius = 13f + (puff % 2) * 5f + (tier > 2 ? 3f : 0f);
                 int alpha = 10 + ((tier + puff) % 3) * 3;
                 paint.setShader(new RadialGradient(cx, cy, radius,
