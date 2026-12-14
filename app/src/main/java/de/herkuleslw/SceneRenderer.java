@@ -18,13 +18,14 @@ final class SceneRenderer {
 
 
     /**
-     * Restrained specular movement clipped to the photographed water courses.
-     * Coordinates are authored against the approved 1024x1536 portrait master.
-     * First-pass mask approximation; no highlights are drawn outside this water region.
+     * Low-cost water motion confined to five individual waterfall runs.
+     * All coordinates refer to the approved 1024x1536 master artwork.
+     * The stone terraces and pools between the falls are deliberately excluded.
      */
     void drawCascadeWater(Canvas canvas, Rect source, Rect destination, long nowMillis) {
         if (canvas == null || source == null || destination == null
                 || source.isEmpty() || destination.isEmpty()) return;
+
         int save = canvas.save();
         float sx = destination.width() / (float) source.width();
         float sy = destination.height() / (float) source.height();
@@ -32,37 +33,68 @@ final class SceneRenderer {
         canvas.scale(sx, sy);
         canvas.translate(-source.left, -source.top);
 
-        Path water = new Path();
-        water.moveTo(420,765); water.lineTo(605,765); water.lineTo(596,805);
-        water.lineTo(580,842); water.lineTo(560,880); water.lineTo(548,916);
-        water.lineTo(635,935); water.lineTo(650,968); water.lineTo(628,1002);
-        water.lineTo(606,1037); water.lineTo(580,1070); water.lineTo(710,1095);
-        water.lineTo(730,1138); water.lineTo(700,1172); water.lineTo(670,1205);
-        water.lineTo(748,1235); water.lineTo(775,1285); water.lineTo(755,1320);
-        water.lineTo(720,1345); water.lineTo(300,1345); water.lineTo(270,1310);
-        water.lineTo(285,1270); water.lineTo(330,1235); water.lineTo(385,1205);
-        water.lineTo(350,1170); water.lineTo(330,1135); water.lineTo(345,1100);
-        water.lineTo(445,1070); water.lineTo(420,1035); water.lineTo(400,1000);
-        water.lineTo(390,965); water.lineTo(405,935); water.lineTo(475,916);
-        water.lineTo(460,880); water.lineTo(440,842); water.lineTo(425,805);
-        water.close();
-
-        canvas.save();
-        canvas.clipPath(water);
-        long phase = nowMillis / 170L;
+        // Narrow masks follow the visible white-water curtains, not the stone lips.
+        Path[] falls = new Path[] {
+            polygon(new float[] {434,773, 590,773, 584,803, 575,833, 565,866,
+                    552,895, 474,895, 460,866, 448,833, 439,803}),
+            polygon(new float[] {437,916, 590,916, 583,944, 572,974, 559,1004,
+                    472,1004, 458,974, 446,944}),
+            polygon(new float[] {405,1022, 626,1022, 616,1055, 600,1090,
+                    582,1127, 565,1158, 460,1158, 442,1127, 425,1090, 413,1055}),
+            polygon(new float[] {303,1177, 727,1177, 713,1210, 691,1248,
+                    666,1286, 641,1315, 383,1315, 357,1286, 334,1248, 316,1210}),
+            polygon(new float[] {274,1330, 750,1330, 738,1362, 716,1400,
+                    690,1437, 665,1460, 360,1460, 334,1437, 308,1400, 286,1362})
+        };
+        long phase = nowMillis / 115L;
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
-        for (int i = 0; i < 34; i++) {
-            float y = 780f + positiveMod(i * 41.7f + phase * (1.1f + (i % 4) * 0.18f), 555f);
-            float x = 340f + positiveMod(i * 67.3f + phase * 0.42f, 340f);
-            float length = 7f + (i % 5) * 3f;
-            paint.setColor(Color.argb(13 + (i % 4) * 5, 255, 255, 248));
-            paint.setStrokeWidth(1.2f + (i % 3) * 0.45f);
-            canvas.drawLine(x, y, x + length, y + 1.5f, paint);
+        paint.setStrokeJoin(Paint.Join.ROUND);
+
+        for (int band = 0; band < falls.length; band++) {
+            int bandSave = canvas.save();
+            canvas.clipPath(falls[band]);
+
+            float top = new float[] {773, 916, 1022, 1177, 1330}[band];
+            float height = new float[] {122, 112, 136, 138, 130}[band];
+            int streaks = new int[] {10, 11, 14, 18, 22}[band];
+
+            // Fine, broken vertical reflections drift down with the water.
+            for (int i = 0; i < streaks; i++) {
+                float x = 300f + positiveMod(i * 43.7f + band * 29.3f, 430f);
+                float y = top + positiveMod(i * 31.9f + phase * (1.45f + (i % 3) * 0.22f), height);
+                float length = 5.5f + (i % 4) * 2.4f;
+                int alpha = 17 + (i % 4) * 5;
+                paint.setColor(Color.argb(alpha, 255, 255, 250));
+                paint.setStrokeWidth(0.9f + (i % 3) * 0.35f);
+                canvas.drawLine(x, y, x + ((i % 3) - 1) * 0.8f,
+                        y + length, paint);
+            }
+
+            // A few very faint horizontal glints suggest broken water edges.
+            for (int i = 0; i < 5; i++) {
+                float x = 330f + positiveMod(i * 79f + band * 37f + phase * 0.16f, 360f);
+                float y = top + positiveMod(i * 23f + phase * 0.34f, height);
+                paint.setColor(Color.argb(12 + (i % 3) * 4, 255, 255, 255));
+                paint.setStrokeWidth(1.0f);
+                canvas.drawLine(x, y, x + 8f + (i % 3) * 3f, y + 0.5f, paint);
+            }
+            canvas.restoreToCount(bandSave);
         }
+
         paint.setStyle(Paint.Style.FILL);
-        canvas.restore();
         canvas.restoreToCount(save);
+    }
+
+    private Path polygon(float[] points) {
+        Path path = new Path();
+        if (points.length < 6) return path;
+        path.moveTo(points[0], points[1]);
+        for (int i = 2; i + 1 < points.length; i += 2) {
+            path.lineTo(points[i], points[i + 1]);
+        }
+        path.close();
+        return path;
     }
 
     void drawWeather(Canvas canvas, SceneState scene, long nowMillis) {
