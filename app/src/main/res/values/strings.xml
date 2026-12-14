@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Herkules Live Wallpaper</string>
+    <string name="wallpaper_name">Herkules – Kassel</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="weather_enabled">Wettereffekte verwenden</string>
+    <string name="postal_code_label">Postleitzahl für das Wetter</string>
+    <string name="postal_code_hint">Fünfstellige PLZ</string>
+    <string name="postal_code_save">PLZ speichern</string>
+    <string name="weather_disabled_hint">Ausgeschaltet: Nur Tageszeiten, keine Wettereffekte.</string>
+    <string name="weather_enabled_hint">Eingeschaltet: Wetter passend zur gespeicherten PLZ.</string>
+    <string name="postal_code_invalid">Bitte eine gültige fünfstellige deutsche PLZ eingeben.</string>
+    <string name="postal_code_saved">Postleitzahl gespeichert.</string>
+</resources>
