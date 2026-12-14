@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Herkules Live Wallpaper</string>
+    <string name="wallpaper_name">Hercules – Kassel</string>
+    <string name="settings_title">Settings</string>
+    <string name="weather_enabled">Use weather effects</string>
+    <string name="postal_code_label">Postal code for weather</string>
+    <string name="postal_code_hint">Five-digit postal code</string>
+    <string name="postal_code_save">Save postal code</string>
+    <string name="weather_disabled_hint">Off: time-of-day scene only, no weather effects.</string>
+    <string name="weather_enabled_hint">On: weather for the saved postal code.</string>
+    <string name="postal_code_invalid">Enter a valid five-digit German postal code.</string>
+    <string name="postal_code_saved">Postal code saved.</string>
+</resources>
