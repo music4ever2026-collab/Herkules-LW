@@ -40,8 +40,8 @@ _Last updated: 2026-12-14_
 - `SolarClock`: offline solar-elevation approximation for Kassel coordinates, using Europe/Berlin local time; independent of the weather postal code.
 - Wallpaper sky gradient uses the continuous solar daylight factor.
 - `SceneState`: immutable renderer-facing snapshot mapping WMO codes to clear/cloud, fog, drizzle, rain, snow, freezing precipitation and thunderstorm with normalized intensity.
-- `SceneRenderer`: preliminary weather overlays for clouds, fog, drizzle/rain, snow, freezing precipitation and thunderstorms. No synthetic waterfall or landscape.
-- `HerkulesWallpaperService`: consumes `SceneState`, supports a resource-backed photographic base scene with center crop and solar grade, draws weather overlays only while weather is enabled, animates active weather at a one-second cadence and otherwise redraws once per minute; scheduled redraw pauses when wallpaper is not visible.
+- `SceneRenderer`: preliminary weather overlays for clouds, fog, drizzle/rain, snow, freezing precipitation and thunderstorms. Added a first-pass cascade-water polygon mask in master-image coordinates with very subtle moving white specular glints; this is a visual prototype, not yet a pixel-accurate segmentation mask.
+- `HerkulesWallpaperService`: consumes `SceneState`, loads the resource-backed base scene with center crop and solar grade, renders the masked water shimmer and weather overlays, and redraws at 125 ms while visible; the entire loop pauses when the wallpaper is not visible.
 - `docs/ASSET_RESEARCH.md`: records candidate photographs, resolution, author, license, visual suitability and reasons for acceptance/rejection. The user-approved generated personal-use artwork is now integrated as the wallpaper base resource; it is not a documentary photograph.
 
 ## Photo research result
@@ -64,7 +64,7 @@ _Last updated: 2026-12-14_
 - The user-approved artwork is now present in `app/src/main/res/drawable-nodpi/herkules_wallpaper.webp` on `development` (GitHub reports 3,854,648 bytes). The wallpaper service already looks up the resource by the matching `herkules_wallpaper` drawable name. Binary image dimensions/visual integrity and on-device rendering still need verification.
 - Wallpaper engine loads `R.drawable.herkules_wallpaper` by resource name from `drawable-nodpi`, center-crops symmetrically around the agreed centerline, and applies a restrained solar day/night grade. The previous gradient is only a fallback if the resource cannot be loaded.
 - Weather overlays are preliminary generic layers and need device review.
-- No real cascade masks or water animation exist yet.
+- A first-pass polygon mask and subtle shimmer exist for the cascade corridor; exact water segmentation/protection masks, optical-flow-like movement, spray/mist and device visual tuning remain.
 - Solar timing is an offline approximation.
 - Postal-code resolution needs validation across representative German postal codes.
 - Source has not been compile-verified; no build or tests have been run.
@@ -86,14 +86,11 @@ _Last updated: 2026-12-14_
 
 ## Next steps
 1. Inspect the uploaded WebP in the repository and verify visual integrity/dimensions; check center crop on tall phone displays.
-2. Implement region masks for the waterfall while preserving all static architecture, trees and stonework.
-2. Use the user-approved centered concept as the composition target; do not use generated architecture as a substitute for verified real details.
-3. If no suitable Commons image exists, obtain an own photo or explicit personal-use permission; alternatively use a suitable real base photo and carefully retouch only removable obstructions.
-4. Prepare a high-resolution portrait master and verify the actual Herkules/Oktogon/cascade geometry against reference photographs.
-5. Create precise water masks for the actual cascade paths and pools, plus protection masks for fixed stone/architecture/trees.
-6. Implement subtle masked water movement, spray/mist and separate day/night/weather grading.
-7. Validate postal-code resolution, review renderer battery use and localization on device.
-8. Ask before any build/test run.
+2. Refine the first-pass water mask into separate precise cascade and pool masks plus protection masks for all stonework, statue, trees and paths.
+3. Improve the water motion with low-cost localized displacement/highlight flow and restrained spray/mist; keep the landscape fixed.
+4. Tune the 125 ms visible-only redraw cadence for battery use and visual smoothness.
+5. Refine day/night and weather grading; validate postal-code resolution and localization.
+6. Ask before any build/test run.
 
 ## Verification log
 - 2026-12-14: Repository inspected; main head verified as `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`; `development` created from that baseline.
@@ -107,5 +104,6 @@ _Last updated: 2026-12-14_
 - 2026-12-14: User approved the supplied centered 1024 × 1536 AI artwork as the definitive personal-use visual master; it is not a documentary photograph. The WebP is now committed at the expected drawable-nodpi path and the service loads it by resource name.
 - 2026-12-14: Visually inspected Einsamer Schütze 2018 069/070; both show the Great Fountain and distant hillside rather than the desired cascade/monument composition; rejected.
 - 2026-12-14: Added photo-base loading, symmetric center crop and subtle day/night color grading to the wallpaper service.
+- 2026-12-14: Added first-pass cascade polygon mask and subtle moving specular glints; animation runs at 125 ms only while the wallpaper is visible. This is a prototype mask requiring visual/device refinement.
 - 2026-12-14: Created `app/src/main/res/drawable-nodpi/` on `development` with `.gitkeep`.
 - 2026-12-14: Verified that `herkules_wallpaper.webp` is present at the expected resource path on `development` (3,854,648 bytes); uploaded source image is 1024 × 1536 px. Repository binary decoding and on-device rendering remain unverified. No build, tests or GitHub Actions run; compilation remains unverified.
