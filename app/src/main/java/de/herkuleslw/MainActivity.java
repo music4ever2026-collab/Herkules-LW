@@ -22,17 +22,14 @@ public class MainActivity extends Activity {
     private EditText postalCodeInput;
     private TextView statusText;
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         var prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(24), dp(28), dp(24), dp(24));
         root.setLayoutParams(new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         TextView title = new TextView(this);
         title.setText(R.string.settings_title);
@@ -82,6 +79,8 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, R.string.postal_code_invalid, Toast.LENGTH_SHORT).show();
                 return;
             }
+            String previous = prefs.getString(KEY_POSTAL_CODE, "");
+            if (!postalCode.equals(previous)) WeatherRepository.clearCache(prefs);
             prefs.edit().putString(KEY_POSTAL_CODE, postalCode).apply();
             Toast.makeText(this, R.string.postal_code_saved, Toast.LENGTH_SHORT).show();
         });
@@ -93,9 +92,7 @@ public class MainActivity extends Activity {
     private void updateWeatherSettingState() {
         boolean enabled = weatherSwitch.isChecked();
         postalCodeInput.setEnabled(enabled);
-        statusText.setText(enabled
-                ? R.string.weather_enabled_hint
-                : R.string.weather_disabled_hint);
+        statusText.setText(enabled ? R.string.weather_enabled_hint : R.string.weather_disabled_hint);
         statusText.setAlpha(enabled ? 1f : 0.65f);
     }
 
