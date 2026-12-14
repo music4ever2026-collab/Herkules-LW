@@ -126,14 +126,14 @@ public class HerkulesWallpaperService extends WallpaperService {
 
         private void ensureBaseSceneLoaded() {
             if (baseScene != null) return;
-            int resourceId = getResources().getIdentifier(
-                    "herkules_wallpaper", "drawable", getPackageName());
+            int resourceId = HerkulesWallpaperService.this.getResources().getIdentifier(
+                    "herkules_wallpaper", "drawable", HerkulesWallpaperService.this.getPackageName());
             if (resourceId == 0) return;
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inPreferredConfig = Bitmap.Config.RGB_565;
             options.inScaled = false;
             try {
-                baseScene = BitmapFactory.decodeResource(getResources(), resourceId, options);
+                baseScene = BitmapFactory.decodeResource(HerkulesWallpaperService.this.getResources(), resourceId, options);
             } catch (RuntimeException ignored) {
                 baseScene = null;
             }
