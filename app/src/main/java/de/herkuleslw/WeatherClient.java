@@ -28,32 +28,41 @@ final class WeatherClient {
             throw new IllegalArgumentException("Invalid German postal code");
         }
 
-        String encoded = URLEncoder.encode(postalCode + ", Germany", StandardCharsets.UTF_8.name());
-        JSONObject location = getJson("https://geocoding-api.open-meteo.com/v1/search?name="
-                + encoded + "&count=1&language=de&format=json");
-        JSONArray results = location.optJSONArray("results");
-        if (results == null || results.length() == 0) {
+        // Structured postal-code lookup avoids treating a numeric postcode as a place name.
+        String encoded = URLEncoder.encode(postalCode, StandardCharsets.UTF_8.name());
+        JSONArray locations = getJsonArray("https://nominatim.openstreetmap.org/search?postalcode="
+                + encoded + "&country=Germany&countrycodes=de&format=jsonv2&limit=1");
+        if (locations.length() == 0) {
             throw new IllegalStateException("Postal code could not be resolved");
         }
 
-        JSONObject first = results.getJSONObject(0);
-        double latitude = first.getDouble("latitude");
-        double longitude = first.getDouble("longitude");
+        JSONObject location = locations.getJSONObject(0);
+        double latitude = Double.parseDouble(location.getString("lat"));
+        double longitude = Double.parseDouble(location.getString("lon"));
         String weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + latitude
                 + "&longitude=" + longitude + "&current=temperature_2m,weather_code"
                 + "&timezone=auto";
-        JSONObject forecast = getJson(weatherUrl);
+        JSONObject forecast = getJsonObject(weatherUrl);
         JSONObject current = forecast.getJSONObject("current");
         return new Weather(current.getDouble("temperature_2m"),
                 current.getInt("weather_code"));
     }
 
-    private static JSONObject getJson(String address) throws Exception {
+    private static JSONArray getJsonArray(String address) throws Exception {
+        return new JSONArray(getResponse(address));
+    }
+
+    private static JSONObject getJsonObject(String address) throws Exception {
+        return new JSONObject(getResponse(address));
+    }
+
+    private static String getResponse(String address) throws Exception {
         HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
         connection.setRequestMethod("GET");
         connection.setConnectTimeout(8000);
         connection.setReadTimeout(8000);
         connection.setRequestProperty("Accept", "application/json");
+        connection.setRequestProperty("User-Agent", "Herkules-LW/0.1.0 (Android live wallpaper)");
         try {
             int status = connection.getResponseCode();
             if (status < 200 || status >= 300) {
@@ -64,7 +73,7 @@ final class WeatherClient {
                 StringBuilder body = new StringBuilder();
                 String line;
                 while ((line = reader.readLine()) != null) body.append(line);
-                return new JSONObject(body.toString());
+                return body.toString();
             }
         } finally {
             connection.disconnect();
