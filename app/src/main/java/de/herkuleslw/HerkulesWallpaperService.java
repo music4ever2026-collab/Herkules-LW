@@ -1,7 +1,10 @@
 package de.herkuleslw;
 
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Rect;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.os.Handler;
@@ -15,6 +18,9 @@ public class HerkulesWallpaperService extends WallpaperService {
     private final class HerkulesEngine extends Engine {
         private final Handler handler = new Handler(Looper.getMainLooper());
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private Bitmap baseScene;
+        private final Rect sourceRect = new Rect();
+        private final Rect destinationRect = new Rect();
         private final SceneRenderer sceneRenderer = new SceneRenderer();
         private final WeatherRepository weatherRepository = new WeatherRepository(HerkulesWallpaperService.this);
         private final SharedPreferences prefs = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
@@ -78,6 +84,7 @@ public class HerkulesWallpaperService extends WallpaperService {
         }
 
         private void drawFrame() {
+            ensureBaseSceneLoaded();
             SurfaceHolder holder = getSurfaceHolder();
             Canvas canvas = null;
             try {
@@ -86,30 +93,67 @@ public class HerkulesWallpaperService extends WallpaperService {
                 long now = System.currentTimeMillis();
                 boolean weatherEnabled = prefs.getBoolean(MainActivity.KEY_WEATHER_ENABLED, true);
                 SceneState scene = SceneState.create(now, weatherEnabled, weather);
-                int top = blend(Color.rgb(8, 15, 42), Color.rgb(80, 165, 235), scene.daylight);
-                int bottom = blend(Color.rgb(12, 20, 42), Color.rgb(205, 220, 230), scene.daylight);
-                paint.setShader(new android.graphics.LinearGradient(
-                        0, 0, 0, canvas.getHeight(), top, bottom,
-                        android.graphics.Shader.TileMode.CLAMP));
-                canvas.drawRect(0, 0, canvas.getWidth(), canvas.getHeight(), paint);
-                paint.setShader(null);
+                if (baseScene != null && !baseScene.isRecycled()) {
+                    drawCover(canvas, baseScene);
+                    // A restrained global grade keeps the photograph legible while
+                    // allowing the solar cycle to move naturally from day to night.
+                    int nightAlpha = Math.round((1f - scene.daylight) * 112f);
+                    if (nightAlpha > 0) {
+                        paint.setColor(Color.argb(nightAlpha, 8, 14, 38));
+                        canvas.drawRect(0, 0, canvas.getWidth(), canvas.getHeight(), paint);
+                    }
+                    int duskAlpha = Math.round((1f - Math.abs(scene.daylight - 0.5f) * 2f) * 22f);
+                    if (duskAlpha > 0) {
+                        paint.setColor(Color.argb(duskAlpha, 255, 112, 48));
+                        canvas.drawRect(0, 0, canvas.getWidth(), canvas.getHeight(), paint);
+                    }
+                } else {
+                    int top = blend(Color.rgb(8, 15, 42), Color.rgb(80, 165, 235), scene.daylight);
+                    int bottom = blend(Color.rgb(12, 20, 42), Color.rgb(205, 220, 230), scene.daylight);
+                    paint.setShader(new android.graphics.LinearGradient(
+                            0, 0, 0, canvas.getHeight(), top, bottom,
+                            android.graphics.Shader.TileMode.CLAMP));
+                    canvas.drawRect(0, 0, canvas.getWidth(), canvas.getHeight(), paint);
+                    paint.setShader(null);
+                }
 
-                // Temporary atmosphere layer only. The final photographic scene and
-                // masked cascade animation will replace this placeholder background.
+                // Weather remains a separate transparent layer above the fixed scene.
                 sceneRenderer.drawWeather(canvas, scene, now);
-
-                paint.setColor(Color.WHITE);
-                paint.setTextSize(42f);
-                canvas.drawText("Herkules – Kassel", 36f, canvas.getHeight() * 0.52f, paint);
-                paint.setTextSize(22f);
-                String state = weatherEnabled
-                        ? (weather == null ? "Wetter wird geladen …"
-                        : Math.round(weather.temperatureC) + " °C · WMO " + weather.weatherCode)
-                        : "Tageszeitmodus";
-                canvas.drawText(state, 36f, canvas.getHeight() * 0.52f + 38f, paint);
             } finally {
                 if (canvas != null) holder.unlockCanvasAndPost(canvas);
             }
+        }
+
+        private void ensureBaseSceneLoaded() {
+            if (baseScene != null) return;
+            int resourceId = getResources().getIdentifier(
+                    "herkules_wallpaper", "drawable", getPackageName());
+            if (resourceId == 0) return;
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inPreferredConfig = Bitmap.Config.RGB_565;
+            options.inScaled = false;
+            try {
+                baseScene = BitmapFactory.decodeResource(getResources(), resourceId, options);
+            } catch (RuntimeException ignored) {
+                baseScene = null;
+            }
+        }
+
+        private void drawCover(Canvas canvas, Bitmap bitmap) {
+            float scale = Math.max(canvas.getWidth() / (float) bitmap.getWidth(),
+                    canvas.getHeight() / (float) bitmap.getHeight());
+            int sourceWidth = Math.min(bitmap.getWidth(),
+                    Math.round(canvas.getWidth() / scale));
+            int sourceHeight = Math.min(bitmap.getHeight(),
+                    Math.round(canvas.getHeight() / scale));
+            int left = (bitmap.getWidth() - sourceWidth) / 2;
+            int top = (bitmap.getHeight() - sourceHeight) / 2;
+            sourceRect.set(left, top, left + sourceWidth, top + sourceHeight);
+            destinationRect.set(0, 0, canvas.getWidth(), canvas.getHeight());
+            paint.setColor(Color.WHITE);
+            paint.setAlpha(255);
+            paint.setShader(null);
+            canvas.drawBitmap(bitmap, sourceRect, destinationRect, paint);
         }
 
         private int blend(int night, int day, float amount) {
