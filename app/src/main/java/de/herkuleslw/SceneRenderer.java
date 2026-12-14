@@ -13,6 +13,12 @@ final class SceneRenderer {
     private static final float[] FALL_TOP = {773f, 916f, 1022f, 1177f, 1330f};
     private static final float[] FALL_HEIGHT = {122f, 112f, 136f, 138f, 130f};
     private static final int[] FALL_STREAKS = {10, 11, 14, 18, 22};
+    private static final float[] DROP_Y = {895f, 1004f, 1158f, 1315f, 1460f};
+    private static final float[] DROP_CENTER_X = {513f, 513f, 513f, 515f, 512f};
+    private static final float[] DROP_HALF_WIDTH = {38f, 42f, 54f, 118f, 142f};
+
+    // Immutable artwork-space masks are built once, not on every animation frame.
+    private static final Path[] FALL_MASKS = createFallMasks();
 
 
     /**
@@ -31,19 +37,8 @@ final class SceneRenderer {
         canvas.scale(sx, sy);
         canvas.translate(-source.left, -source.top);
 
-        // Narrow masks follow the visible white-water curtains, not the stone lips.
-        Path[] falls = new Path[] {
-            polygon(new float[] {434,773, 590,773, 584,803, 575,833, 565,866,
-                    552,895, 474,895, 460,866, 448,833, 439,803}),
-            polygon(new float[] {437,916, 590,916, 583,944, 572,974, 559,1004,
-                    472,1004, 458,974, 446,944}),
-            polygon(new float[] {405,1022, 626,1022, 616,1055, 600,1090,
-                    582,1127, 565,1158, 460,1158, 442,1127, 425,1090, 413,1055}),
-            polygon(new float[] {303,1177, 727,1177, 713,1210, 691,1248,
-                    666,1286, 641,1315, 383,1315, 357,1286, 334,1248, 316,1210}),
-            polygon(new float[] {274,1330, 750,1330, 738,1362, 716,1400,
-                    690,1437, 665,1460, 360,1460, 334,1437, 308,1400, 286,1362})
-        };
+        // Cached masks follow the five visible white-water curtains, not the stone lips.
+        Path[] falls = FALL_MASKS;
         double seconds = nowMillis / 1000.0;
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
@@ -89,15 +84,12 @@ final class SceneRenderer {
 
         // Soft, restrained spray sits just below each falling-water curtain.
         // Radial gradients avoid hard-edged circles and remain confined to the cascade axis.
-        float[] dropY = {895f, 1004f, 1158f, 1315f, 1460f};
-        float[] dropCenterX = {513f, 513f, 513f, 515f, 512f};
-        float[] dropHalfWidth = {38f, 42f, 54f, 118f, 142f};
-        for (int tier = 0; tier < dropY.length; tier++) {
+        for (int tier = 0; tier < DROP_Y.length; tier++) {
             for (int puff = 0; puff < 3; puff++) {
                 float drift = (float) Math.sin(seconds * (0.65 + tier * 0.08) + tier * 1.7 + puff) * 5.5f;
-                float spread = (puff - 1) * dropHalfWidth[tier] * 0.48f;
-                float cx = dropCenterX[tier] + spread + drift;
-                float cy = dropY[tier] + 4f + (float) Math.sin(seconds * 1.1 + puff) * 2f;
+                float spread = (puff - 1) * DROP_HALF_WIDTH[tier] * 0.48f;
+                float cx = DROP_CENTER_X[tier] + spread + drift;
+                float cy = DROP_Y[tier] + 4f + (float) Math.sin(seconds * 1.1 + puff) * 2f;
                 float radius = 13f + (puff % 2) * 5f + (tier > 2 ? 3f : 0f);
                 int alpha = 10 + ((tier + puff) % 3) * 3;
                 paint.setShader(new RadialGradient(cx, cy, radius,
@@ -110,7 +102,22 @@ final class SceneRenderer {
         canvas.restoreToCount(save);
     }
 
-    private Path polygon(float[] points) {
+    private static Path[] createFallMasks() {
+        return new Path[] {
+            polygon(new float[] {434,773, 590,773, 584,803, 575,833, 565,866,
+                    552,895, 474,895, 460,866, 448,833, 439,803}),
+            polygon(new float[] {437,916, 590,916, 583,944, 572,974, 559,1004,
+                    472,1004, 458,974, 446,944}),
+            polygon(new float[] {405,1022, 626,1022, 616,1055, 600,1090,
+                    582,1127, 565,1158, 460,1158, 442,1127, 425,1090, 413,1055}),
+            polygon(new float[] {303,1177, 727,1177, 713,1210, 691,1248,
+                    666,1286, 641,1315, 383,1315, 357,1286, 334,1248, 316,1210}),
+            polygon(new float[] {274,1330, 750,1330, 738,1362, 716,1400,
+                    690,1437, 665,1460, 360,1460, 334,1437, 308,1400, 286,1362})
+        };
+    }
+
+    private static Path polygon(float[] points) {
         Path path = new Path();
         if (points.length < 6) return path;
         path.moveTo(points[0], points[1]);
