@@ -117,6 +117,10 @@ public class HerkulesWallpaperService extends WallpaperService {
                     paint.setShader(null);
                 }
 
+                // Subtle water highlights move only inside the cascade mask.
+                if (baseScene != null && !baseScene.isRecycled()) {
+                    sceneRenderer.drawCascadeWater(canvas, sourceRect, destinationRect, now);
+                }
                 // Weather remains a separate transparent layer above the fixed scene.
                 sceneRenderer.drawWeather(canvas, scene, now);
             } finally {
