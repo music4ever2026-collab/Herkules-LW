@@ -5,14 +5,10 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
 
-/**
- * Lightweight weather-only overlay layer.
- *
- * The authentic landscape and water are intentionally not synthesized here.
- * This renderer is a temporary scene layer until the approved photographic
- * base plate and its water masks are available.
- */
+/** Lightweight atmospheric and cascade animation layers over the approved scene. */
 final class SceneRenderer {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -83,6 +79,27 @@ final class SceneRenderer {
         }
 
         paint.setStyle(Paint.Style.FILL);
+
+        // Soft, restrained spray sits just below each falling-water curtain.
+        // Radial gradients avoid hard-edged circles and remain confined to the cascade axis.
+        float[] dropY = {895f, 1004f, 1158f, 1315f, 1460f};
+        float[] dropCenterX = {513f, 513f, 513f, 515f, 512f};
+        float[] dropHalfWidth = {38f, 42f, 54f, 118f, 142f};
+        for (int tier = 0; tier < dropY.length; tier++) {
+            for (int puff = 0; puff < 3; puff++) {
+                float drift = (float) Math.sin((nowMillis / 850.0) + tier * 1.7 + puff) * 5.5f;
+                float spread = (puff - 1) * dropHalfWidth[tier] * 0.48f;
+                float cx = dropCenterX[tier] + spread + drift;
+                float cy = dropY[tier] + 4f + (float) Math.sin(nowMillis / 620.0 + puff) * 2f;
+                float radius = 13f + (puff % 2) * 5f + (tier > 2 ? 3f : 0f);
+                int alpha = 10 + ((tier + puff) % 3) * 3;
+                paint.setShader(new RadialGradient(cx, cy, radius,
+                        Color.argb(alpha, 238, 246, 250),
+                        Color.TRANSPARENT, android.graphics.Shader.TileMode.CLAMP));
+                canvas.drawCircle(cx, cy, radius, paint);
+            }
+        }
+        paint.setShader(null);
         canvas.restoreToCount(save);
     }
 
