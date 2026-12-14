@@ -66,8 +66,14 @@ Die zuvor wiedergefundene Chat-Referenz ist generierte Konzeptkunst. Sie dient n
 - Die Dateibeschreibungen nennen nur „Bergpark Wilhelmshöhe“. Motivinhalt und Wasserbetrieb sind anhand der Textmetadaten nicht zuverlässig feststellbar; Sichtprüfung der eigentlichen Bilddateien steht aus.
 - Status: **Offene Prüfkandidaten, noch keine Eignungsbewertung.**
 
+## Vom Nutzer freigegebene Komposition (14.12.2026)
+- Der Nutzer hat die zentrierte KI-Konzeptansicht ausdrücklich als gewünschte Bildkomposition freigegeben.
+- Verbindliche Gestaltung: Herkules/Statue, Oktogon/Pyramide und Wasserachse liegen optisch auf einer gemeinsamen vertikalen Mittelachse; die Baumrahmung links/rechts wirkt ausgeglichen; Herkules und Architektur sind der Blickfang, die Kaskaden bleiben eindrucksvoll sichtbar.
+- Diese Freigabe betrifft die Komposition, **nicht** die historische Korrektheit einzelner KI-erzeugter Architekturdetails und **nicht** die Auswahl eines Produktionsfotos.
+- Die KI-Vorschau ist keine Retusche eines Originalfotos. Sie darf als Art-Direction-Referenz dienen, aber nicht als authentische Fotografie des Bergparks ausgegeben werden.
+
 ## Entscheidung
-Noch kein Foto als Produktionsbasis übernehmen. Die Kandidaten mit sicher dokumentierter Frontansicht und hoher Auflösung zeigen Restaurierungszustände oder trockene Kaskaden. Andere aktuelle Fotos zeigen die falsche Blickrichtung oder ein anderes Bauwerk. Der Kandidat mit sichtbarem Wasser und passender Frontansicht ist für moderne Hochkant-Displays zu niedrig aufgelöst und hat nicht die gewünschte Motivgewichtung.
+Noch kein Foto als Produktionsbasis übernehmen. Die zentrierte Komposition ist freigegeben, die konkrete Produktionsbasis bleibt offen. Die Kandidaten mit sicher dokumentierter Frontansicht und hoher Auflösung zeigen Restaurierungszustände oder trockene Kaskaden. Andere aktuelle Fotos zeigen die falsche Blickrichtung oder ein anderes Bauwerk. Der Kandidat mit sichtbarem Wasser und passender Frontansicht ist für moderne Hochkant-Displays zu niedrig aufgelöst und hat nicht die gewünschte Motivgewichtung.
 
 Der private Einsatz ist ausschließlich für den Nutzer vorgesehen. Das reduziert die praktische Verteilungs-/Lizenzkomplexität, ersetzt aber nicht die Beachtung der Rechte und Lizenzbedingungen. Urheber und Lizenz werden auch bei privater Integration sauber dokumentiert; falls APK oder Bilddatei jemals weitergegeben werden, sind die jeweiligen Bedingungen vorher erneut zu prüfen.
 
