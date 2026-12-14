@@ -51,7 +51,7 @@ _Last updated: 2026-12-14_
 - Baummapper 2020 and New York-air 2022: high-resolution portrait candidates but restoration structures and/or dry cascades; rejected.
 - Dguendel 2024: 3,024 × 4,032 px, CC BY 4.0; modern, high-resolution image, but view is from Herkules down toward cascades rather than the desired front view with monument dominant. Optional water-detail reference only.
 - Jens Haines 2012 Aqueduct: 3,456 × 5,184 px, but metadata explicitly says no use without written permission despite Commons license metadata; do not use unless clarified in writing.
-- Einsamer Schütze 2018 files 069/070: high resolution, CC BY-SA 4.0; still open candidates because file descriptions do not identify their precise content and actual images have not yet been visually inspected.
+- Einsamer Schütze 2018 files 069/070: visually inspected; both show the Great Fountain plume and distant hillside/monument, with visitors and foreground garden. They do not show the desired close front view of Herkules/Oktogon and cascades; rejected as production base. CC BY-SA 4.0.
 - No production photo selected. Full details and links are in `docs/ASSET_RESEARCH.md`.
 
 ## Provider / licensing notes
@@ -84,7 +84,7 @@ _Last updated: 2026-12-14_
 - Keep this handoff current.
 
 ## Next steps
-1. Visually inspect the open 2018 candidates and continue targeted searches for a high-resolution Herkules front view with flowing cascades and no scaffolding.
+1. Continue targeted searches for a high-resolution Herkules front view with flowing cascades and no scaffolding; the 2018 069/070 pair has now been visually rejected.
 2. Use the user-approved centered concept as the composition target; do not use generated architecture as a substitute for verified real details.
 3. If no suitable Commons image exists, obtain an own photo or explicit personal-use permission; alternatively use a suitable real base photo and carefully retouch only removable obstructions.
 4. Prepare a high-resolution portrait master and verify the actual Herkules/Oktogon/cascade geometry against reference photographs.
@@ -103,4 +103,5 @@ _Last updated: 2026-12-14_
 - 2026-12-14: Expanded Commons research: documented 2024 Dguendel candidate, 2012 Aqueduct rights warning and 2018 unresolved leads.
 - 2026-12-14: User confirmed personal-use-only intent.
 - 2026-12-14: User approved the centered AI concept composition as the visual target; it remains concept art only and is not yet a production image.
+- 2026-12-14: Visually inspected Einsamer Schütze 2018 069/070; both show the Great Fountain and distant hillside rather than the desired cascade/monument composition; rejected.
 - 2026-12-14: No build, tests or GitHub Actions run. Compilation remains unverified.
