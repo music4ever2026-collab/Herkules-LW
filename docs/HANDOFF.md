@@ -8,7 +8,7 @@ _Last updated: 2026-12-14_
 - Active branch: `development`
 - `main` remains untouched.
 - Main baseline: `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`
-- Development head before this handoff update: `8a048066175ae4ce6a834894d969480c4455aa63`
+- Development head before this handoff update: `e44221ab7eb4613e15c7ded198d7ee77e9b145a7`
 - No build, workflow, or test has been started.
 
 ## Confirmed product requirements
@@ -22,6 +22,17 @@ _Last updated: 2026-12-14_
 - Day cycle: dawn, daylight, sunset and night.
 - Battery-conscious rendering and refresh behavior.
 - All UI strings resource-based and translatable from the beginning.
+
+## Visual direction — agreed
+
+- The user-approved visual reference is the uploaded portrait image showing the Herkules monument, Oktogon, rocky foreground, cascades and surrounding landscape.
+- The monument must be the dominant focal point: Herkules statue and upper architectural structure should appear noticeably larger and more imposing than in the later cascade-dominant reference.
+- Keep the cascades clearly recognizable and animated, but visually subordinate; do not let the waterfall occupy most of the composition.
+- Combine the strong monument emphasis of the first reference with the natural landscape framing and balanced left/right trees of the second reference.
+- Preserve a photorealistic, authentic Bergpark Wilhelmshöhe appearance; avoid game-like, cartoonish or obviously synthetic scenery.
+- Keep the statue, architecture, rocks, paths and trees visually stable. Animate only appropriate elements such as water, subtle spray/mist, clouds and weather overlays.
+- Daylight, sunset, night lighting and weather should grade the same base scene without changing its recognizable structure.
+- The uploaded reference image is currently a design reference, not yet a checked/licensed production asset integrated into the repository. Verify source, rights and usable resolution before final asset integration.
 
 ## Implemented so far
 
@@ -73,11 +84,12 @@ _Last updated: 2026-12-14_
 
 1. Validate postal-code resolution against representative German postal codes and decide how to cache resolved coordinates separately from weather.
 2. Add a scene-state model mapping WMO conditions to weather visuals, with a hard weather-enabled gate.
-3. Integrate the final Herkules artwork and animate waterfall/clouds/weather overlays.
-4. Add required Nominatim/OpenStreetMap and Open-Meteo attribution plus clear privacy/provider disclosure.
-5. Refine Settings UI and add status/last-update feedback.
-6. Review weather-toggle lifecycle, performance, localization and privacy.
-7. Ask before any build/test run.
+3. Prepare the final artwork based on the agreed monument-dominant composition; verify source, rights and resolution before integration.
+4. Integrate the artwork and animate waterfall/clouds/weather overlays with restrained, photorealistic effects.
+5. Add required Nominatim/OpenStreetMap and Open-Meteo attribution plus clear privacy/provider disclosure.
+6. Refine Settings UI and add status/last-update feedback.
+7. Review weather-toggle lifecycle, performance, localization and privacy.
+8. Ask before any build/test run.
 
 ## Verification log
 
@@ -85,4 +97,5 @@ _Last updated: 2026-12-14_
 - 2026-12-14: `development` created from the verified main head.
 - 2026-12-14: Initial Android project, settings, weather client/repository and service integration committed to `development`.
 - 2026-12-14: Structured German postal-code lookup and continuous Kassel solar-light calculation committed to `development`.
+- 2026-12-14: User confirmed monument-dominant visual composition; cascades remain visible but secondary. Handoff updated to record this decision.
 - 2026-12-14: No build or test run; source remains unverified by compilation.
