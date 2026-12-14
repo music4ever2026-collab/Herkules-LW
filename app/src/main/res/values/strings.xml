@@ -11,4 +11,6 @@
     <string name="weather_enabled_hint">Eingeschaltet: Wetter passend zur gespeicherten PLZ.</string>
     <string name="postal_code_invalid">Bitte eine gültige fünfstellige deutsche PLZ eingeben.</string>
     <string name="postal_code_saved">Postleitzahl gespeichert.</string>
+    <string name="provider_info">Für die Wetterermittlung wird deine eingegebene Postleitzahl einmalig einem Ort zugeordnet. Die Koordinaten werden gespeichert und für aktuelle Wetterdaten verwendet. Es wird kein GPS-Standort erfasst. Bei aktivierten Wettereffekten werden PLZ und Koordinaten an die unten genannten Dienste übermittelt.</string>
+    <string name="data_attribution">Geocoding: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> (ODbL). Wetterdaten: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0).</string>
 </resources>
