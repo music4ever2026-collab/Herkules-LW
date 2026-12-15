@@ -12,7 +12,7 @@ final class SceneRenderer {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final float[] FALL_TOP = {773f, 916f, 1022f, 1177f, 1330f};
     private static final float[] FALL_HEIGHT = {122f, 112f, 136f, 138f, 130f};
-    private static final int[] FALL_STREAKS = {10, 11, 14, 18, 22};
+    private static final int[] FALL_STREAKS = {16, 18, 22, 26, 30};
     private static final float[] DROP_Y = {895f, 1004f, 1158f, 1315f, 1460f};
     private static final float[] DROP_CENTER_X = {513f, 513f, 513f, 515f, 512f};
     private static final float[] DROP_HALF_WIDTH = {38f, 42f, 54f, 118f, 142f};
@@ -59,11 +59,11 @@ final class SceneRenderer {
                 float sway = (float) Math.sin(seconds * (0.7 + (i % 4) * 0.13) + i * 1.9) * (1.2f + band * 0.35f);
                 float x = baseX + sway;
                 float y = top + positiveMod(i * 31.9f + (float) (seconds * speed), height);
-                float length = 5.5f + (i % 4) * 2.4f;
-                float pulse = 0.72f + 0.28f * (float) Math.sin(seconds * (1.1 + (i % 3) * 0.2) + i);
-                int alpha = Math.round((17 + (i % 4) * 5) * pulse);
+                float length = 9f + (i % 4) * 3.2f;
+                float pulse = 0.68f + 0.32f * (float) Math.sin(seconds * (1.1 + (i % 3) * 0.2) + i);
+                int alpha = Math.round((42 + (i % 4) * 9) * pulse);
                 paint.setColor(Color.argb(alpha, 255, 255, 250));
-                paint.setStrokeWidth(0.9f + (i % 3) * 0.35f);
+                paint.setStrokeWidth(1.7f + (i % 3) * 0.55f);
                 canvas.drawLine(x, y, x + ((i % 3) - 1) * 0.8f + sway * 0.08f,
                         y + length, paint);
             }
@@ -72,9 +72,9 @@ final class SceneRenderer {
             for (int i = 0; i < 5; i++) {
                 float x = 330f + positiveMod(i * 79f + band * 37f + (float) (seconds * (2.5 + i * 0.35)), 360f);
                 float y = top + positiveMod(i * 23f + (float) (seconds * (8.0 + i * 1.3)), height);
-                int glintAlpha = 10 + (i % 3) * 4 + Math.round(3f * (float) Math.sin(seconds * 1.4 + i));
+                int glintAlpha = 28 + (i % 3) * 7 + Math.round(5f * (float) Math.sin(seconds * 1.4 + i));
                 paint.setColor(Color.argb(glintAlpha, 255, 255, 255));
-                paint.setStrokeWidth(1.0f);
+                paint.setStrokeWidth(1.5f);
                 canvas.drawLine(x, y, x + 8f + (i % 3) * 3f, y + 0.5f, paint);
             }
             canvas.restoreToCount(bandSave);
@@ -90,8 +90,8 @@ final class SceneRenderer {
                 float spread = (puff - 1) * DROP_HALF_WIDTH[tier] * 0.48f;
                 float cx = DROP_CENTER_X[tier] + spread + drift;
                 float cy = DROP_Y[tier] + 4f + (float) Math.sin(seconds * 1.1 + puff) * 2f;
-                float radius = 13f + (puff % 2) * 5f + (tier > 2 ? 3f : 0f);
-                int alpha = 10 + ((tier + puff) % 3) * 3;
+                float radius = 15f + (puff % 2) * 6f + (tier > 2 ? 4f : 0f);
+                int alpha = 18 + ((tier + puff) % 3) * 4;
                 paint.setShader(new RadialGradient(cx, cy, radius,
                         Color.argb(alpha, 238, 246, 250),
                         Color.TRANSPARENT, android.graphics.Shader.TileMode.CLAMP));
