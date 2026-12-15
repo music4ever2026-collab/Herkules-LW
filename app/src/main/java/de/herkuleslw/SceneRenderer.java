@@ -13,6 +13,10 @@ final class SceneRenderer {
     private static final float[] FALL_TOP = {773f, 916f, 1022f, 1177f, 1330f};
     private static final float[] FALL_HEIGHT = {122f, 112f, 136f, 138f, 130f};
     private static final int[] FALL_STREAKS = {16, 18, 22, 26, 30};
+    // Horizontal bounds of the actual white-water curtains in artwork pixels.
+    // Keeping streaks inside these bounds prevents most highlights being clipped away.
+    private static final float[] FALL_LEFT = {452f, 450f, 430f, 365f, 330f};
+    private static final float[] FALL_RIGHT = {572f, 574f, 600f, 660f, 694f};
     private static final float[] DROP_Y = {895f, 1004f, 1158f, 1315f, 1460f};
     private static final float[] DROP_CENTER_X = {513f, 513f, 513f, 515f, 512f};
     private static final float[] DROP_HALF_WIDTH = {38f, 42f, 54f, 118f, 142f};
@@ -39,6 +43,8 @@ final class SceneRenderer {
 
         // Cached masks follow the five visible white-water curtains, not the stone lips.
         Path[] falls = FALL_MASKS;
+        // Keep elapsed-time arithmetic in double precision. Casting epoch time
+        // to float first loses sub-second movement on modern devices.
         double seconds = nowMillis / 1000.0;
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
@@ -55,26 +61,32 @@ final class SceneRenderer {
             // Fine, broken vertical reflections drift down with the water.
             for (int i = 0; i < streaks; i++) {
                 double speed = 25.0 + (i % 5) * 6.5 + band * 1.8;
-                float baseX = 300f + positiveMod(i * 43.7f + band * 29.3f, 430f);
-                float sway = (float) Math.sin(seconds * (0.7 + (i % 4) * 0.13) + i * 1.9) * (1.2f + band * 0.35f);
+                float usableWidth = FALL_RIGHT[band] - FALL_LEFT[band];
+                float baseX = FALL_LEFT[band]
+                        + (float) positiveMod(i * 37.9 + band * 17.3, usableWidth);
+                float sway = (float) Math.sin(seconds * (0.7 + (i % 4) * 0.13) + i * 1.9)
+                        * (2.0f + band * 0.45f);
                 float x = baseX + sway;
-                float y = top + positiveMod(i * 31.9f + (float) (seconds * speed), height);
-                float length = 9f + (i % 4) * 3.2f;
-                float pulse = 0.68f + 0.32f * (float) Math.sin(seconds * (1.1 + (i % 3) * 0.2) + i);
-                int alpha = Math.round((42 + (i % 4) * 9) * pulse);
-                paint.setColor(Color.argb(alpha, 255, 255, 250));
-                paint.setStrokeWidth(1.7f + (i % 3) * 0.55f);
+                float y = top + (float) positiveMod(i * 31.9 + seconds * speed, height);
+                float length = 15f + (i % 4) * 4.5f;
+                float pulse = 0.72f + 0.28f * (float) Math.sin(seconds * (1.1 + (i % 3) * 0.2) + i);
+                int alpha = Math.round((72 + (i % 4) * 12) * pulse);
+                paint.setColor(Color.argb(alpha, 255, 255, 252));
+                paint.setStrokeWidth(2.2f + (i % 3) * 0.7f);
                 canvas.drawLine(x, y, x + ((i % 3) - 1) * 0.8f + sway * 0.08f,
                         y + length, paint);
             }
 
             // A few very faint horizontal glints suggest broken water edges.
             for (int i = 0; i < 5; i++) {
-                float x = 330f + positiveMod(i * 79f + band * 37f + (float) (seconds * (2.5 + i * 0.35)), 360f);
-                float y = top + positiveMod(i * 23f + (float) (seconds * (8.0 + i * 1.3)), height);
-                int glintAlpha = 28 + (i % 3) * 7 + Math.round(5f * (float) Math.sin(seconds * 1.4 + i));
+                float x = FALL_LEFT[band] + (float) positiveMod(
+                        i * 23.7 + band * 13.0 + seconds * (3.0 + i * 0.4),
+                        FALL_RIGHT[band] - FALL_LEFT[band]);
+                float y = top + (float) positiveMod(i * 23.0 + seconds * (8.0 + i * 1.3), height);
+                int glintAlpha = 48 + (i % 3) * 9
+                        + Math.round(8f * (float) Math.sin(seconds * 1.4 + i));
                 paint.setColor(Color.argb(glintAlpha, 255, 255, 255));
-                paint.setStrokeWidth(1.5f);
+                paint.setStrokeWidth(2.0f);
                 canvas.drawLine(x, y, x + 8f + (i % 3) * 3f, y + 0.5f, paint);
             }
             canvas.restoreToCount(bandSave);
@@ -225,6 +237,10 @@ final class SceneRenderer {
             float radius = Math.max(1.4f, w * (0.0015f + (i % 3) * 0.0007f));
             canvas.drawCircle(x, y, radius, paint);
         }
+    }
+
+    private double positiveMod(double value, double modulus) {
+        return ((value % modulus) + modulus) % modulus;
     }
 
     private float positiveMod(float value, float modulus) {
