@@ -72,9 +72,10 @@ public class HerkulesWallpaperService extends WallpaperService {
         }
 
         private long nextFrameDelay() {
-            // Water shimmer and solar grading run independently of weather.
-            // Rendering is paused whenever Android reports the wallpaper hidden.
-            return 100L;
+            // Solar lighting changes slowly; animated weather uses its 900 ms phase.
+            if (weather != null && prefs.getBoolean(MainActivity.KEY_WEATHER_ENABLED, true)
+                    && weather.weatherCode >= 45 && weather.weatherCode != 48) return 900L;
+            return 15_000L;
         }
 
         private void refreshWeatherIfDue() {
@@ -109,18 +110,7 @@ public class HerkulesWallpaperService extends WallpaperService {
                 SceneState scene = SceneState.create(now, weatherEnabled, weather);
                 if (baseScene != null && !baseScene.isRecycled()) {
                     drawCover(canvas, baseScene);
-                    // A restrained global grade keeps the photograph legible while
-                    // allowing the solar cycle to move naturally from day to night.
-                    int nightAlpha = Math.round((1f - scene.daylight) * 112f);
-                    if (nightAlpha > 0) {
-                        paint.setColor(Color.argb(nightAlpha, 8, 14, 38));
-                        canvas.drawRect(0, 0, canvas.getWidth(), canvas.getHeight(), paint);
-                    }
-                    int duskAlpha = Math.round((1f - Math.abs(scene.daylight - 0.5f) * 2f) * 22f);
-                    if (duskAlpha > 0) {
-                        paint.setColor(Color.argb(duskAlpha, 255, 112, 48));
-                        canvas.drawRect(0, 0, canvas.getWidth(), canvas.getHeight(), paint);
-                    }
+                    drawAtmosphereGrade(canvas, scene.daylight);
                 } else {
                     int top = blend(Color.rgb(8, 15, 42), Color.rgb(80, 165, 235), scene.daylight);
                     int bottom = blend(Color.rgb(12, 20, 42), Color.rgb(205, 220, 230), scene.daylight);
@@ -131,14 +121,43 @@ public class HerkulesWallpaperService extends WallpaperService {
                     paint.setShader(null);
                 }
 
-                // Subtle water highlights move only inside the cascade mask.
-                if (baseScene != null && !baseScene.isRecycled()) {
-                    sceneRenderer.drawCascadeWater(canvas, sourceRect, destinationRect, now);
-                }
                 // Weather remains a separate transparent layer above the fixed scene.
                 sceneRenderer.drawWeather(canvas, scene, now);
             } finally {
                 if (canvas != null) holder.unlockCanvasAndPost(canvas);
+            }
+        }
+
+        private void drawAtmosphereGrade(Canvas canvas, float daylight) {
+            float night = 1f - daylight;
+            int width = canvas.getWidth();
+            int height = canvas.getHeight();
+            if (night > 0.001f) {
+                paint.setShader(new android.graphics.LinearGradient(
+                        0f, 0f, 0f, height,
+                        new int[] {
+                                Color.argb(Math.round(118f * night), 5, 13, 37),
+                                Color.argb(Math.round(78f * night), 9, 17, 38),
+                                Color.argb(Math.round(42f * night), 5, 12, 27)
+                        },
+                        new float[] {0f, 0.58f, 1f},
+                        android.graphics.Shader.TileMode.CLAMP));
+                canvas.drawRect(0, 0, width, height, paint);
+                paint.setShader(null);
+            }
+            float dusk = Math.max(0f, 1f - Math.abs(daylight - 0.5f) * 2f);
+            if (dusk > 0.001f) {
+                paint.setShader(new android.graphics.LinearGradient(
+                        0f, 0f, 0f, height * 0.72f,
+                        new int[] {
+                                Color.argb(Math.round(30f * dusk), 255, 126, 70),
+                                Color.argb(Math.round(12f * dusk), 255, 170, 105),
+                                Color.TRANSPARENT
+                        },
+                        new float[] {0f, 0.62f, 1f},
+                        android.graphics.Shader.TileMode.CLAMP));
+                canvas.drawRect(0, 0, width, height * 0.72f, paint);
+                paint.setShader(null);
             }
         }
 
