@@ -2,15 +2,5 @@
 <resources>
     <string name="app_name">Herkules Live Wallpaper</string>
     <string name="wallpaper_name">Herkules – Kassel</string>
-    <string name="settings_title">Einstellungen</string>
-    <string name="weather_enabled">Wettereffekte verwenden</string>
-    <string name="postal_code_label">Postleitzahl für das Wetter</string>
-    <string name="postal_code_hint">Fünfstellige PLZ</string>
-    <string name="postal_code_save">PLZ speichern</string>
-    <string name="weather_disabled_hint">Ausgeschaltet: Nur Tageszeiten, keine Wettereffekte.</string>
-    <string name="weather_enabled_hint">Eingeschaltet: Wetter passend zur gespeicherten PLZ.</string>
-    <string name="postal_code_invalid">Bitte eine gültige fünfstellige deutsche PLZ eingeben.</string>
-    <string name="postal_code_saved">Postleitzahl gespeichert.</string>
-    <string name="provider_info">Für die Wetterermittlung wird deine eingegebene Postleitzahl einmalig einem Ort zugeordnet. Die Koordinaten werden gespeichert und für aktuelle Wetterdaten verwendet. Es wird kein GPS-Standort erfasst. Bei aktivierten Wettereffekten werden PLZ und Koordinaten an die unten genannten Dienste übermittelt.</string>
-    <string name="data_attribution">Geocoding: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> (ODbL). Wetterdaten: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0).</string>
+    <string name="wallpaper_description">Das Hintergrundbild wechselt automatisch passend zur Tageszeit: Morgengrauen, Sonnenaufgang, Tag, Dämmerung, Abend und Nacht. Es werden keine Postleitzahl, kein Wetterdienst und kein Standort benötigt.</string>
 </resources>

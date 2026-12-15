@@ -7,16 +7,15 @@ _Last updated: 2026-12-15_
 - Active branch: `development`
 - `main` remains untouched.
 - Main baseline: `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`
-- Latest work includes postal-code weather, solar grading, the approved artwork base, preliminary weather overlays and separated cascade-water masks.
+- Current scope: six complete Herkules wallpaper artworks selected automatically by Kassel local time. PLZ lookup, weather data and weather effects have been retired by user decision on 2026-12-15.
 - GitHub Actions now has a workflow entry point on the default branch and the matching build workflow on `development`. It runs automatically on every push to `development` and can also be started manually. It publishes the APK as a direct GitHub Release asset (not an Actions ZIP artifact).
 
 ## Confirmed product requirements
 - Native Android live wallpaper showing the Herkules monument and cascades in Kassel.
 - Photorealistic artwork; Herkules statue and Oktogon dominate, cascades remain clearly visible but subordinate; balanced trees left/right.
-- Weather location is a German postal code entered by the user; no GPS permission.
-- Weather has an explicit On/Off switch. OFF means no weather polling and no weather-driven effects; day/night continues independently.
-- Postal-code changes invalidate cached weather and resolved coordinates.
-- Smooth dawn/day/sunset/night cycle, battery-conscious rendering.
+- No weather, postal-code, GPS or network functionality. The app is an offline live wallpaper.
+- Six fixed local-time phases: morning 04:00–06:00, sunrise 06:00–08:00, day 08:00–17:00, dusk 17:00–19:00, evening 19:00–21:00, night 21:00–04:00.
+- Battery-conscious redraw; wallpaper artwork changes only when the time phase changes.
 - All UI strings resource-based and translatable from the beginning.
 - User confirms the app is intended for personal use only, not public distribution. Still preserve source/license attribution and verify conditions before integrating any image; revisit licensing if the APK or artwork is ever shared.
 
@@ -25,24 +24,17 @@ _Last updated: 2026-12-15_
 - The centered AI artwork supplied by the user is the approved visual master for personal use and is integrated as the app's wallpaper base. It is generated concept art, not a documentary photograph or historically verified reconstruction. Preserve the approved composition; do not replace or redesign it without the user's request.
 - Statue and Oktogon should be noticeably larger and more imposing than in cascade-dominant compositions.
 - Cascades remain visible but subordinate; balanced trees frame the scene.
-- Keep the real statue, architecture, rocks, paths and trees stable. Animate only water, subtle spray/mist, clouds and weather.
-- Same photographic base must support day, sunset, night and weather grading.
+- Keep the approved composition and artwork stable. No animated water or weather effects.
+- Each time phase uses its own complete WebP artwork; no weather grading or network-dependent overlays.
 - User decision (2026-12-15): abandon waterfall animation; preserve the cascade as static original artwork and focus on realistic day/night lighting and subtle sky effects.
 
 ## Implemented
 - Six artwork phases are now selected by Kassel local time: morning 04:00–06:00, sunrise 06:00–08:00, day 08:00–17:00, dusk 17:00–19:00, evening 19:00–21:00, night 21:00–04:00. Dusk intentionally precedes the darker, warmly lit evening image. Wallpaper service reloads the matching `herkules_<phase>` drawable when the phase changes, with legacy/day fallback if an asset is missing.
 - Native Android Gradle project skeleton, launcher settings activity and WallpaperService.
-- Settings persist weather On/Off and a five-digit German postal code; postal-code input is disabled when weather is off.
-- German and English string resources; Internet permission for weather retrieval.
-- `WeatherClient`: separate Nominatim postal-code resolution and Open-Meteo weather retrieval.
-- `WeatherRepository`: background executor, 30-minute weather refresh, separate cached coordinates per postal code, six-hour maximum age for fallback weather, preference/postal-code checks before persisting or returning asynchronous results.
-- Changing postal code clears both cached weather and cached coordinates.
-- Settings display provider/privacy information and visible attribution links for OpenStreetMap contributors (ODbL) and Open-Meteo (CC BY 4.0).
-- `SolarClock`: offline solar-elevation approximation for Kassel coordinates, using Europe/Berlin local time; independent of the weather postal code.
-- Wallpaper sky gradient uses the continuous solar daylight factor.
-- `SceneState`: immutable renderer-facing snapshot mapping WMO codes to clear/cloud, fog, drizzle, rain, snow, freezing precipitation and thunderstorm with normalized intensity.
-- `SceneRenderer`: preliminary weather overlays for clouds, fog, drizzle/rain, snow, freezing precipitation and thunderstorms. Waterfall animation has been retired; the cascade remains static.
-- `HerkulesWallpaperService`: consumes `SceneState`, loads the resource-backed base scene with center crop, applies layered night/dusk grading and weather overlays. It redraws every 15 seconds for solar progression or at the weather phase cadence when animated weather is active; it pauses when hidden.
+- Launcher screen explains the automatic time-of-day wallpaper behavior in German and English.
+- `SolarClock` selects the six artwork phases using `Europe/Berlin` local time.
+- `HerkulesWallpaperService` loads `herkules_morning`, `herkules_sunrise`, `herkules_day`, `herkules_dusk`, `herkules_evening` or `herkules_night` and redraws every 60 seconds only while visible. It center-crops the selected image and pauses when hidden.
+- No Internet permission, postal-code input, weather API, weather cache, weather overlays or location access.
 - `docs/ASSET_RESEARCH.md`: records candidate photographs, resolution, author, license, visual suitability and reasons for acceptance/rejection. The user-approved generated personal-use artwork is now integrated as the wallpaper base resource; it is not a documentary photograph.
 
 ## Photo research result
@@ -65,20 +57,17 @@ _Last updated: 2026-12-15_
 - First on-device feedback (2026-12-15): the approved artwork displays on both Samsung home and lock screens, but the user could not perceive animation in a screen recording. Diagnosis: the prior shimmer/spray opacity and stroke size were likely too subtle at device scale; additionally, the redraw loop depended on visibility callback ordering. A robustness/visibility pass and stronger (still restrained) water highlights are now included; a new APK and on-device confirmation are still required.
 - The approved artwork is present in `app/src/main/res/drawable-nodpi/herkules_wallpaper.webp` on `development` (GitHub reports 3,854,648 bytes); the uploaded source is 1024 × 1536 px. The service loads the matching drawable resource. Device rendering and crop behavior still need user verification.
 - Wallpaper engine loads `R.drawable.herkules_wallpaper` by resource name from `drawable-nodpi`, center-crops symmetrically around the agreed centerline, and applies a restrained solar day/night grade. The previous gradient is only a fallback if the resource cannot be loaded.
-- Weather overlays are preliminary and need device review. The first Samsung screenshot showed dark circular blotches in the sky; these were traced to the synthetic oval/circle cloud renderer and replaced with a subtle soft sky veil.
+- Weather/PLZ functionality was removed on 2026-12-15 at the user's direction. Historical weather implementation notes above are retained only as project history and are not part of the current app.
 - Waterfall animation was deliberately removed on 2026-12-15 after device tests showed artificial rain-like lines and texture artifacts. The full cascade remains static. Do not reintroduce animation unless requested.
 - Solar timing is an offline approximation.
-- Postal-code resolution needs validation across representative German postal codes.
+- Verify the six image transitions on the device; confirm time boundaries, crop and memory behavior.
 - Build verification: GitHub Actions Run #3 succeeded after commit `a6826087607d38cbf0dd34ae0310743fe7b516d9`; this verified APK compilation and the release-publish step at that commit, not device animation behavior.
 
 ## Non-negotiable behavior
-1. Weather OFF stops future weather requests and removes weather overlays.
-2. Day/night continues when weather is disabled or unavailable.
-3. Postal-code changes invalidate prior location/weather cache.
-4. Network failures never break wallpaper rendering.
-5. Cached weather is usable only while weather is enabled and no older than six hours.
-6. No device location permission for the postal-code workflow.
-7. Never claim build/test success without verification.
+1. The wallpaper works fully offline and requests no location or network access.
+2. Select the six approved artworks by Kassel local time using the documented time windows.
+3. Keep the rendering battery-conscious and pause redraws while the wallpaper is hidden.
+4. Never claim build/test success without verification.
 
 ## Project rules
 - Work only on `development`; never change `main` unless explicitly instructed.
@@ -89,11 +78,9 @@ _Last updated: 2026-12-15_
 - Keep this handoff current.
 
 ## Next steps
-0. Verify the six image transitions on the device across the configured time windows; confirm image brightness and crop. No build/device verification has been performed for the new selector yet.
-1. Refine day/night appearance with convincing sky, monument and foreground lighting while preserving the approved master composition.
-2. Design tasteful night-sky details such as restrained stars and moon glow, plus optional subtle sky motion.
-3. Review sunrise/sunset transitions and weather grading on the Samsung device.
-4. Validate postal-code resolution and localization; keep redraw cadence battery-conscious.
+1. Verify all six time windows and image transitions on the Samsung device.
+2. Confirm image crop and that the six uploaded WebP resources are included in the APK.
+3. Refine only if device testing reveals visual or performance issues.
 
 ## Verification log
 - 2026-12-14: Repository inspected; main head verified as `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`; `development` created from that baseline.
@@ -128,3 +115,5 @@ _Last updated: 2026-12-15_
 - 2026-12-15: User decided to abandon waterfall animation after iterative prototypes looked artificial. Removed cascade masks/renderer and the service invocation; kept the waterfall static in the original artwork. Added a layered vertical night grade (strongest in sky, softer over monument and foreground) and subtle warm dusk gradient. Redraw cadence is 15 seconds for solar progression and 900 ms for animated weather. Build/device verification pending.
 
 - 2026-12-15: Added Kassel-local six-phase artwork schedule and dynamic drawable loading on `development`: morning 04–06, sunrise 06–08, day 08–17, dusk 17–19, evening 19–21, night 21–04. Dusk now precedes the darker evening image. Legacy wallpaper/day fallback retained. Build and device verification pending; no build was started.
+
+- 2026-12-15: User simplified the product scope to time-of-day wallpapers only. Removed PLZ/weather UI, geocoding/weather clients and cache, weather scene/rendering code, provider attribution and Internet permission. Replaced launcher settings with a short offline-behavior explanation. The wallpaper now loads the six dedicated WebP assets by Kassel local time and redraws every 60 seconds while visible. Device/build verification pending.
