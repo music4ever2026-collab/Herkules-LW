@@ -41,13 +41,28 @@ public class HerkulesWallpaperService extends WallpaperService {
 
         @Override public void onVisibilityChanged(boolean isVisible) {
             visible = isVisible;
+            if (visible) {
+                startAnimationLoop();
+            } else {
+                handler.removeCallbacks(redraw);
+            }
+        }
+
+        /**
+         * Start (or safely restart) the visible-only animation loop.
+         * Surface creation and visibility callbacks are not guaranteed to
+         * arrive in the same order on every launcher/device combination.
+         */
+        private void startAnimationLoop() {
+            if (!visible) return;
             handler.removeCallbacks(redraw);
-            if (visible) handler.post(redraw);
+            handler.post(redraw);
         }
 
         @Override public void onSurfaceChanged(SurfaceHolder holder, int format, int width, int height) {
             super.onSurfaceChanged(holder, format, width, height);
             drawFrame();
+            if (visible) startAnimationLoop();
         }
 
         @Override public void onSurfaceDestroyed(SurfaceHolder holder) {
@@ -57,10 +72,9 @@ public class HerkulesWallpaperService extends WallpaperService {
         }
 
         private long nextFrameDelay() {
-            boolean enabled = prefs.getBoolean(MainActivity.KEY_WEATHER_ENABLED, true);
-            // The cascade shimmer and solar grade need a steady cadence even
-            // when weather is disabled. Rendering is already paused off-screen.
-            return 125L;
+            // Water shimmer and solar grading run independently of weather.
+            // Rendering is paused whenever Android reports the wallpaper hidden.
+            return 100L;
         }
 
         private void refreshWeatherIfDue() {
