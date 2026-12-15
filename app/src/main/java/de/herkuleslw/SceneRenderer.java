@@ -173,17 +173,21 @@ final class SceneRenderer {
 
     private void drawClouds(Canvas canvas, float w, float h, float amount,
                             long phase, float brightness) {
-        paint.setColor(Color.argb((int) (34 + 48 * amount), 45, 57, 72));
-        float drift = (phase % 180L) / 180f * w * 0.16f;
-        for (int i = 0; i < 4; i++) {
-            float x = ((i * 0.31f * w + drift) % (w + 0.25f * w)) - 0.12f * w;
-            float y = h * (0.10f + (i % 2) * 0.13f);
-            float rx = w * (0.12f + amount * 0.035f);
-            float ry = h * 0.025f;
-            canvas.drawOval(x - rx, y - ry, x + rx, y + ry, paint);
-            canvas.drawCircle(x - rx * 0.35f, y - ry * 0.25f, ry * 1.2f, paint);
-            canvas.drawCircle(x + rx * 0.25f, y - ry * 0.4f, ry * 1.45f, paint);
-        }
+        // The approved artwork already contains natural clouds. Do not draw
+        // synthetic overlapping circles over them: they appear as dark spots.
+        // Cloud cover is represented by a restrained, soft sky veil instead.
+        int alpha = Math.round((8f + 18f * amount) * brightness);
+        paint.setShader(new android.graphics.LinearGradient(
+                0f, 0f, 0f, h * 0.46f,
+                new int[] {
+                        Color.argb(alpha, 42, 55, 72),
+                        Color.argb(alpha / 2, 55, 68, 84),
+                        Color.TRANSPARENT
+                },
+                new float[] {0f, 0.58f, 1f},
+                android.graphics.Shader.TileMode.CLAMP));
+        canvas.drawRect(0f, 0f, w, h * 0.46f, paint);
+        paint.setShader(null);
     }
 
     private void drawFog(Canvas canvas, float w, float h, float amount, long phase) {
