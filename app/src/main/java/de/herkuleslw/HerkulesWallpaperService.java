@@ -19,6 +19,7 @@ public class HerkulesWallpaperService extends WallpaperService {
         private final Handler handler = new Handler(Looper.getMainLooper());
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private Bitmap baseScene;
+        private String currentSceneName;
         private final Rect sourceRect = new Rect();
         private final Rect destinationRect = new Rect();
         private final SceneRenderer sceneRenderer = new SceneRenderer();
@@ -99,13 +100,13 @@ public class HerkulesWallpaperService extends WallpaperService {
         }
 
         private void drawFrame() {
-            ensureBaseSceneLoaded();
+            long now = System.currentTimeMillis();
+            ensureBaseSceneLoaded(now);
             SurfaceHolder holder = getSurfaceHolder();
             Canvas canvas = null;
             try {
                 canvas = holder.lockCanvas();
                 if (canvas == null) return;
-                long now = System.currentTimeMillis();
                 boolean weatherEnabled = prefs.getBoolean(MainActivity.KEY_WEATHER_ENABLED, true);
                 SceneState scene = SceneState.create(now, weatherEnabled, weather);
                 if (baseScene != null && !baseScene.isRecycled()) {
@@ -161,18 +162,37 @@ public class HerkulesWallpaperService extends WallpaperService {
             }
         }
 
-        private void ensureBaseSceneLoaded() {
-            if (baseScene != null) return;
+        private void ensureBaseSceneLoaded(long nowMillis) {
+            String sceneName = SolarClock.sceneName(nowMillis);
+            if (baseScene != null && sceneName.equals(currentSceneName)) return;
+
             int resourceId = HerkulesWallpaperService.this.getResources().getIdentifier(
-                    "herkules_wallpaper", "drawable", HerkulesWallpaperService.this.getPackageName());
+                    "herkules_" + sceneName, "drawable", HerkulesWallpaperService.this.getPackageName());
+            // Keep a safe fallback for installations that do not yet contain all six assets.
+            if (resourceId == 0) {
+                resourceId = HerkulesWallpaperService.this.getResources().getIdentifier(
+                        "herkules_wallpaper", "drawable", HerkulesWallpaperService.this.getPackageName());
+            }
+            if (resourceId == 0) {
+                resourceId = HerkulesWallpaperService.this.getResources().getIdentifier(
+                        "herkules_day", "drawable", HerkulesWallpaperService.this.getPackageName());
+            }
             if (resourceId == 0) return;
+
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inPreferredConfig = Bitmap.Config.RGB_565;
             options.inScaled = false;
+            Bitmap nextScene;
             try {
-                baseScene = BitmapFactory.decodeResource(HerkulesWallpaperService.this.getResources(), resourceId, options);
+                nextScene = BitmapFactory.decodeResource(
+                        HerkulesWallpaperService.this.getResources(), resourceId, options);
             } catch (RuntimeException ignored) {
-                baseScene = null;
+                nextScene = null;
+            }
+            if (nextScene != null) {
+                if (baseScene != null && !baseScene.isRecycled()) baseScene.recycle();
+                baseScene = nextScene;
+                currentSceneName = sceneName;
             }
         }
 
