@@ -41,10 +41,9 @@ final class SceneRenderer {
         canvas.scale(sx, sy);
         canvas.translate(-source.left, -source.top);
 
-        // Cached masks follow the five visible white-water curtains, not the stone lips.
+        // Dense, closely spaced water threads move together inside each cascade.
+        // The narrow artwork-space masks keep the animation off the surrounding stone.
         Path[] falls = FALL_MASKS;
-        // Keep elapsed-time arithmetic in double precision. Casting epoch time
-        // to float first loses sub-second movement on modern devices.
         double seconds = nowMillis / 1000.0;
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
@@ -56,60 +55,59 @@ final class SceneRenderer {
 
             float top = FALL_TOP[band];
             float height = FALL_HEIGHT[band];
-            int streaks = FALL_STREAKS[band];
+            float left = FALL_LEFT[band];
+            float right = FALL_RIGHT[band];
+            float width = right - left;
 
-            // Fine, broken vertical reflections drift down with the water.
-            for (int i = 0; i < streaks; i++) {
-                double speed = 25.0 + (i % 5) * 6.5 + band * 1.8;
-                float usableWidth = FALL_RIGHT[band] - FALL_LEFT[band];
-                float baseX = FALL_LEFT[band]
-                        + (float) positiveMod(i * 37.9 + band * 17.3, usableWidth);
-                float sway = (float) Math.sin(seconds * (0.7 + (i % 4) * 0.13) + i * 1.9)
-                        * (2.0f + band * 0.45f);
-                float x = baseX + sway;
-                float y = top + (float) positiveMod(i * 31.9 + seconds * speed, height);
-                float length = 15f + (i % 4) * 4.5f;
-                float pulse = 0.72f + 0.28f * (float) Math.sin(seconds * (1.1 + (i % 3) * 0.2) + i);
-                int alpha = Math.round((72 + (i % 4) * 12) * pulse);
-                paint.setColor(Color.argb(alpha, 255, 255, 252));
-                paint.setStrokeWidth(2.2f + (i % 3) * 0.7f);
-                canvas.drawLine(x, y, x + ((i % 3) - 1) * 0.8f + sway * 0.08f,
-                        y + length, paint);
+            // Main water texture: tightly spaced threads cover the whole width,
+            // rather than a handful of isolated bright streaks.
+            int columns = Math.max(24, Math.round(width / 3.2f));
+            for (int i = 0; i < columns; i++) {
+                float x = left + (i + 0.5f) * width / columns;
+                double speed = 78.0 + (i % 7) * 7.5 + band * 9.0;
+                float phaseOffset = (i % 5) * (height / 5f);
+                float y = top + (float) positiveMod(phaseOffset + seconds * speed, height);
+                float sway = (float) Math.sin(seconds * (1.0 + (i % 4) * 0.11)
+                        + i * 0.73 + band) * (0.8f + band * 0.12f);
+                float length = 13f + (i % 4) * 2.8f;
+                float pulse = 0.72f + 0.28f
+                        * (float) Math.sin(seconds * (1.8 + (i % 3) * 0.17) + i * 0.91);
+                int alpha = Math.round((30 + (i % 4) * 7) * pulse);
+                paint.setColor(Color.argb(alpha, 248, 252, 255));
+                paint.setStrokeWidth(1.5f + (i % 3) * 0.25f);
+                canvas.drawLine(x + sway, y, x + sway * 1.08f, y + length, paint);
             }
 
-            // A few very faint horizontal glints suggest broken water edges.
-            for (int i = 0; i < 5; i++) {
-                float x = FALL_LEFT[band] + (float) positiveMod(
-                        i * 23.7 + band * 13.0 + seconds * (3.0 + i * 0.4),
-                        FALL_RIGHT[band] - FALL_LEFT[band]);
-                float y = top + (float) positiveMod(i * 23.0 + seconds * (8.0 + i * 1.3), height);
-                int glintAlpha = 48 + (i % 3) * 9
-                        + Math.round(8f * (float) Math.sin(seconds * 1.4 + i));
-                paint.setColor(Color.argb(glintAlpha, 255, 255, 255));
-                paint.setStrokeWidth(2.0f);
-                canvas.drawLine(x, y, x + 8f + (i % 3) * 3f, y + 0.5f, paint);
+            // A second staggered layer fills visual gaps without forming solid bars.
+            int fineColumns = Math.max(18, Math.round(width / 4.4f));
+            for (int i = 0; i < fineColumns; i++) {
+                float x = left + (i + 0.25f) * width / fineColumns;
+                double speed = 96.0 + (i % 6) * 8.0 + band * 7.0;
+                float y = top + (float) positiveMod(i * 19.7 + seconds * speed, height);
+                float sway = (float) Math.sin(seconds * 1.3 + i * 1.17 + band) * 1.1f;
+                float length = 5.5f + (i % 3) * 2.0f;
+                int alpha = 18 + (i % 4) * 5;
+                paint.setColor(Color.argb(alpha, 255, 255, 255));
+                paint.setStrokeWidth(1.1f);
+                canvas.drawLine(x + sway, y, x + sway * 1.05f, y + length, paint);
+            }
+
+            // Tiny broken cross-glints mimic the changing reflections on moving water.
+            paint.setStyle(Paint.Style.STROKE);
+            for (int i = 0; i < 7; i++) {
+                float x = left + (float) positiveMod(i * 31.7
+                        + seconds * (11.0 + i * 1.2), width);
+                float y = top + (float) positiveMod(i * 17.3
+                        + seconds * (46.0 + i * 3.5), height);
+                int alpha = 20 + (i % 3) * 6;
+                paint.setColor(Color.argb(alpha, 255, 255, 255));
+                paint.setStrokeWidth(1.0f);
+                canvas.drawLine(x, y, x + 3.5f + (i % 3), y + 0.4f, paint);
             }
             canvas.restoreToCount(bandSave);
         }
 
         paint.setStyle(Paint.Style.FILL);
-
-        // Soft, restrained spray sits just below each falling-water curtain.
-        // Radial gradients avoid hard-edged circles and remain confined to the cascade axis.
-        for (int tier = 0; tier < DROP_Y.length; tier++) {
-            for (int puff = 0; puff < 3; puff++) {
-                float drift = (float) Math.sin(seconds * (0.65 + tier * 0.08) + tier * 1.7 + puff) * 5.5f;
-                float spread = (puff - 1) * DROP_HALF_WIDTH[tier] * 0.48f;
-                float cx = DROP_CENTER_X[tier] + spread + drift;
-                float cy = DROP_Y[tier] + 4f + (float) Math.sin(seconds * 1.1 + puff) * 2f;
-                float radius = 15f + (puff % 2) * 6f + (tier > 2 ? 4f : 0f);
-                int alpha = 18 + ((tier + puff) % 3) * 4;
-                paint.setShader(new RadialGradient(cx, cy, radius,
-                        Color.argb(alpha, 238, 246, 250),
-                        Color.TRANSPARENT, android.graphics.Shader.TileMode.CLAMP));
-                canvas.drawCircle(cx, cy, radius, paint);
-            }
-        }
         paint.setShader(null);
         canvas.restoreToCount(save);
     }
