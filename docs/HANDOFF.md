@@ -27,6 +27,7 @@ _Last updated: 2026-12-15_
 - Cascades remain visible but subordinate; balanced trees frame the scene.
 - Keep the real statue, architecture, rocks, paths and trees stable. Animate only water, subtle spray/mist, clouds and weather.
 - Same photographic base must support day, sunset, night and weather grading.
+- User decision (2026-12-15): abandon waterfall animation; preserve the cascade as static original artwork and focus on realistic day/night lighting and subtle sky effects.
 
 ## Implemented
 - Native Android Gradle project skeleton, launcher settings activity and WallpaperService.
@@ -39,8 +40,8 @@ _Last updated: 2026-12-15_
 - `SolarClock`: offline solar-elevation approximation for Kassel coordinates, using Europe/Berlin local time; independent of the weather postal code.
 - Wallpaper sky gradient uses the continuous solar daylight factor.
 - `SceneState`: immutable renderer-facing snapshot mapping WMO codes to clear/cloud, fog, drizzle, rain, snow, freezing precipitation and thunderstorm with normalized intensity.
-- `SceneRenderer`: preliminary weather overlays for clouds, fog, drizzle/rain, snow, freezing precipitation and thunderstorms. Five separate cached cascade masks confine a dense, multi-layer flowing-line texture to the waterfall curtains; mask geometry remains an approximation pending on-device review.
-- `HerkulesWallpaperService`: consumes `SceneState`, loads the resource-backed base scene with center crop and solar grade, renders the masked water shimmer and weather overlays, and redraws at 100 ms while visible. The animation loop is started/restarted from both visibility and surface-change callbacks to tolerate differing Android callback order; it pauses when the wallpaper is hidden.
+- `SceneRenderer`: preliminary weather overlays for clouds, fog, drizzle/rain, snow, freezing precipitation and thunderstorms. Waterfall animation has been retired; the cascade remains static.
+- `HerkulesWallpaperService`: consumes `SceneState`, loads the resource-backed base scene with center crop, applies layered night/dusk grading and weather overlays. It redraws every 15 seconds for solar progression or at the weather phase cadence when animated weather is active; it pauses when hidden.
 - `docs/ASSET_RESEARCH.md`: records candidate photographs, resolution, author, license, visual suitability and reasons for acceptance/rejection. The user-approved generated personal-use artwork is now integrated as the wallpaper base resource; it is not a documentary photograph.
 
 ## Photo research result
@@ -64,7 +65,7 @@ _Last updated: 2026-12-15_
 - The approved artwork is present in `app/src/main/res/drawable-nodpi/herkules_wallpaper.webp` on `development` (GitHub reports 3,854,648 bytes); the uploaded source is 1024 × 1536 px. The service loads the matching drawable resource. Device rendering and crop behavior still need user verification.
 - Wallpaper engine loads `R.drawable.herkules_wallpaper` by resource name from `drawable-nodpi`, center-crops symmetrically around the agreed centerline, and applies a restrained solar day/night grade. The previous gradient is only a fallback if the resource cannot be loaded.
 - Weather overlays are preliminary and need device review. The first Samsung screenshot showed dark circular blotches in the sky; these were traced to the synthetic oval/circle cloud renderer and replaced with a subtle soft sky veil.
-- The cascade renderer now uses two densely spaced layers of short, fine, moving water threads across each tier's width, plus sparse tiny cross-glints. This replaces the earlier small number of isolated long streaks and removes the separate circular spray puffs that could read as detached blobs. Per-tier horizontal bounds and five polygon masks still confine the effect to the waterfall runs. This is a more convincing line-texture experiment, not yet true optical-flow deformation of the source pixels; inspect on-device for mask alignment and naturalness. Pool/stone terraces remain static.
+- Waterfall animation was deliberately removed on 2026-12-15 after device tests showed artificial rain-like lines and texture artifacts. The full cascade remains static. Do not reintroduce animation unless requested.
 - Solar timing is an offline approximation.
 - Postal-code resolution needs validation across representative German postal codes.
 - Build verification: GitHub Actions Run #3 succeeded after commit `a6826087607d38cbf0dd34ae0310743fe7b516d9`; this verified APK compilation and the release-publish step at that commit, not device animation behavior.
@@ -87,11 +88,10 @@ _Last updated: 2026-12-15_
 - Keep this handoff current.
 
 ## Next steps
-1. Install the next APK and verify that water movement is perceptible on the Samsung home screen and lock screen.
-2. Inspect the five waterfall masks against the approved artwork; tune widths and flow paths if highlights miss the water.
-3. Only after visual inspection, define precise calm-pool masks and stonework protection regions so terraces, statue, trees and paths remain untouched.
-4. Tune the 100 ms visible-only redraw cadence for battery use and visual smoothness.
-5. Refine day/night and weather grading; validate postal-code resolution and localization.
+1. Refine day/night appearance with convincing sky, monument and foreground lighting while preserving the approved master composition.
+2. Design tasteful night-sky details such as restrained stars and moon glow, plus optional subtle sky motion.
+3. Review sunrise/sunset transitions and weather grading on the Samsung device.
+4. Validate postal-code resolution and localization; keep redraw cadence battery-conscious.
 
 ## Verification log
 - 2026-12-14: Repository inspected; main head verified as `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`; `development` created from that baseline.
@@ -122,3 +122,5 @@ _Last updated: 2026-12-15_
 - 2026-12-15: Follow-up animation diagnosis: the original highlight X positions spanned x=300–730 for every waterfall tier, while the upper cascade masks were only about 120–170 px wide. Most streaks were clipped outside the water. Changed streak and glint placement to use per-tier waterfall bounds, increased highlight length/width/opacity for a clear device-scale test, and kept elapsed-time calculations in double precision until conversion to canvas coordinates. New build and device verification pending.
 
 - 2026-12-15: User clarified the desired look using a low-quality GIF reference: densely and evenly spaced water lines can work, provided they cover the water surface continuously instead of appearing as isolated strokes. Replaced the sparse streaks with two staggered dense layers of short fine threads moving faster at varied speeds, with sparse tiny cross-glints. Removed separate radial spray puffs for this experiment to avoid detached circular marks. Build/device verification pending.
+
+- 2026-12-15: User decided to abandon waterfall animation after iterative prototypes looked artificial. Removed cascade masks/renderer and the service invocation; kept the waterfall static in the original artwork. Added a layered vertical night grade (strongest in sky, softer over monument and foreground) and subtle warm dusk gradient. Redraw cadence is 15 seconds for solar progression and 900 ms for animated weather. Build/device verification pending.
