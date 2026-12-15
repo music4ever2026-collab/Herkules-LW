@@ -40,7 +40,7 @@ _Last updated: 2026-12-15_
 - Wallpaper sky gradient uses the continuous solar daylight factor.
 - `SceneState`: immutable renderer-facing snapshot mapping WMO codes to clear/cloud, fog, drizzle, rain, snow, freezing precipitation and thunderstorm with normalized intensity.
 - `SceneRenderer`: preliminary weather overlays for clouds, fog, drizzle/rain, snow, freezing precipitation and thunderstorms. Five separate cached cascade masks confine subtle moving highlights to the waterfall curtains; mask geometry and spray remain visual approximations pending on-device review.
-- `HerkulesWallpaperService`: consumes `SceneState`, loads the resource-backed base scene with center crop and solar grade, renders the masked water shimmer and weather overlays, and redraws at 125 ms while visible; the entire loop pauses when the wallpaper is not visible.
+- `HerkulesWallpaperService`: consumes `SceneState`, loads the resource-backed base scene with center crop and solar grade, renders the masked water shimmer and weather overlays, and redraws at 100 ms while visible. The animation loop is started/restarted from both visibility and surface-change callbacks to tolerate differing Android callback order; it pauses when the wallpaper is hidden.
 - `docs/ASSET_RESEARCH.md`: records candidate photographs, resolution, author, license, visual suitability and reasons for acceptance/rejection. The user-approved generated personal-use artwork is now integrated as the wallpaper base resource; it is not a documentary photograph.
 
 ## Photo research result
@@ -60,13 +60,14 @@ _Last updated: 2026-12-15_
 - CC BY-SA derivatives require compatible share-alike licensing if distributed. The app is currently intended for personal use only; retain attribution and revisit obligations before sharing the APK or artwork.
 
 ## Known limitations
+- First on-device feedback (2026-12-15): the approved artwork displays on both Samsung home and lock screens, but the user could not perceive animation in a screen recording. Diagnosis: the prior shimmer/spray opacity and stroke size were likely too subtle at device scale; additionally, the redraw loop depended on visibility callback ordering. A robustness/visibility pass and stronger (still restrained) water highlights are now included; a new APK and on-device confirmation are still required.
 - The approved artwork is present in `app/src/main/res/drawable-nodpi/herkules_wallpaper.webp` on `development` (GitHub reports 3,854,648 bytes); the uploaded source is 1024 × 1536 px. The service loads the matching drawable resource. Device rendering and crop behavior still need user verification.
 - Wallpaper engine loads `R.drawable.herkules_wallpaper` by resource name from `drawable-nodpi`, center-crops symmetrically around the agreed centerline, and applies a restrained solar day/night grade. The previous gradient is only a fallback if the resource cannot be loaded.
 - Weather overlays are preliminary generic layers and need device review.
-- The first broad cascade mask has been replaced by five separate narrow polygon masks for the visible waterfall curtains. Fine, low-alpha vertical and horizontal highlights drift downward inside each mask at varied speeds, with slight lateral sway and brightness pulses. Very soft radial spray puffs drift below the five drops. Mask Paths and drop-coordinate arrays are now initialized once and reused, avoiding repeated geometry/array creation on every animation frame. These remain visual approximations, not pixel-accurate segmentation or fluid simulation; inspect on-device before claiming natural realism. Pool/stone terraces are deliberately not animated yet, so the existing geometry is not accidentally painted over.
+- The first broad cascade mask has been replaced by five separate polygon masks for the visible waterfall curtains. Vertical and horizontal highlights drift downward inside each mask at varied speeds, with lateral sway and brightness pulses. Following the first Samsung device recording, highlight density, alpha, stroke width and spray visibility were increased so movement is more likely to remain perceptible after display scaling. Mask Paths and drop-coordinate arrays are initialized once and reused. These remain visual approximations, not pixel-accurate segmentation or fluid simulation; inspect on-device before claiming natural realism. Pool/stone terraces are deliberately not animated yet, so the existing geometry is not accidentally painted over.
 - Solar timing is an offline approximation.
 - Postal-code resolution needs validation across representative German postal codes.
-- Source has not been compile-verified; no build or tests have been run.
+- Build verification: GitHub Actions Run #3 succeeded after commit `a6826087607d38cbf0dd34ae0310743fe7b516d9`; this verified APK compilation and the release-publish step at that commit, not device animation behavior.
 
 ## Non-negotiable behavior
 1. Weather OFF stops future weather requests and removes weather overlays.
@@ -86,12 +87,11 @@ _Last updated: 2026-12-15_
 - Keep this handoff current.
 
 ## Next steps
-1. Inspect the uploaded WebP in the repository and verify visual integrity/dimensions; check center crop on tall phone displays.
-2. Inspect the five cached waterfall masks, variable-speed shimmer and low-alpha spray on-device; tune widths and flow paths against the approved artwork.
+1. Install the next APK and verify that water movement is perceptible on the Samsung home screen and lock screen.
+2. Inspect the five waterfall masks against the approved artwork; tune widths and flow paths if highlights miss the water.
 3. Only after visual inspection, define precise calm-pool masks and stonework protection regions so terraces, statue, trees and paths remain untouched.
-4. Tune the 125 ms visible-only redraw cadence for battery use and visual smoothness.
+4. Tune the 100 ms visible-only redraw cadence for battery use and visual smoothness.
 5. Refine day/night and weather grading; validate postal-code resolution and localization.
-6. Ask before any build/test run.
 
 ## Verification log
 - 2026-12-14: Repository inspected; main head verified as `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`; `development` created from that baseline.
@@ -109,8 +109,10 @@ _Last updated: 2026-12-15_
 - 2026-12-14: Created `app/src/main/res/drawable-nodpi/` on `development` with `.gitkeep`.
 - 2026-12-14: Verified that `herkules_wallpaper.webp` is present at the expected resource path on `development` (3,854,648 bytes); uploaded source image is 1024 × 1536 px. Repository binary decoding and on-device rendering remain unverified. No build, tests or GitHub Actions run; compilation remains unverified.
 - 2026-12-15: Replaced the single broad cascade corridor with five separate waterfall-run masks and subtle downward-moving highlights; committed on `development`. No build, tests or GitHub Actions run.
-- 2026-12-15: Added subtle radial-gradient spray puffs below each of the five cascade drops, with slow lateral drift; updated renderer documentation. No build, tests or GitHub Actions run.\n
+- 2026-12-15: Added subtle radial-gradient spray puffs below each of the five cascade drops, with slow lateral drift; updated renderer documentation.\n
 - 2026-12-15: Varied cascade streak speeds, subtle lateral sway and low-amplitude brightness pulses; moved per-frame band constants out of the render loop to reduce allocations. No build, tests or GitHub Actions run.
 - 2026-12-15: Cached the five immutable cascade Paths and spray/drop coordinate arrays instead of rebuilding geometry on each frame; kept pool/stone terraces untouched pending device inspection. No build, tests or GitHub Actions run.
 - 2026-12-15: Added `.github/workflows/android-apk.yml` on `development`: manual debug-APK build using Java 17, Gradle 8.13 and Android SDK 36; publishes the APK as a direct prerelease asset rather than an Actions ZIP artifact. Workflow was not started. Manual `workflow_dispatch` availability may require the workflow file on the repository's default branch; `main` was intentionally left unchanged.
 - 2026-12-15: User explicitly authorized a minimal workflow-only change on `main` and automatic Actions runs for commits to `development`. Added `.github/workflows/android-apk.yml` on `main` so GitHub recognizes the manual workflow; removed the placeholder `blank.yml`. No app source/project files on `main` were changed. Mirrored workflow configuration on `development` is being enabled for push-triggered direct APK publishing.
+
+- 2026-12-15: User confirmed the wallpaper is displayed on both Samsung home and lock screens, but the screen recording showed no perceptible motion. Reviewed current service and renderer at development HEAD `a6826087607d38cbf0dd34ae0310743fe7b516d9`. Strengthened the visible-only loop startup to handle visibility/surface callback ordering, increased water highlight visibility and adjusted cadence to 100 ms. New build/device verification pending.
