@@ -3,4 +3,10 @@
     <string name="app_name">Herkules Live Wallpaper</string>
     <string name="wallpaper_name">Herkules – Kassel</string>
     <string name="wallpaper_description">Das Hintergrundbild wechselt automatisch passend zur Tageszeit: Morgengrauen, Sonnenaufgang, Tag, Dämmerung, Abend und Nacht. Es werden keine Postleitzahl, kein Wetterdienst und kein Standort benötigt.</string>
+    <string name="about_button">Über diese App</string>
+    <string name="about_title">Über Herkules</string>
+    <string name="app_version">1.0.0</string>
+    <string name="about_message">Herkules Live Wallpaper zeigt das Kasseler Wahrzeichen passend zur Tageszeit – vollständig offline.\n\nVersion %1$s\n\nKonzept &amp; Projekt: %2$s\nTechnische Unterstützung: %3$s</string>
+    <string name="about_project_credit">Andre Schlüter</string>
+    <string name="about_assistance_credit">ChatGPT (OpenAI)</string>
 </resources>

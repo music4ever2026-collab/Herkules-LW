@@ -1,9 +1,11 @@
 package de.herkuleslw;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -32,7 +34,27 @@ public class MainActivity extends Activity {
         params.topMargin = dp(20);
         root.addView(description, params);
 
+        Button about = new Button(this);
+        about.setText(R.string.about_button);
+        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        buttonParams.topMargin = dp(24);
+        root.addView(about, buttonParams);
+        about.setOnClickListener(view -> showAbout());
+
         setContentView(root);
+    }
+
+    private void showAbout() {
+        String message = getString(R.string.about_message,
+                getString(R.string.app_version),
+                getString(R.string.about_project_credit),
+                getString(R.string.about_assistance_credit));
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.about_title)
+                .setMessage(message)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private int dp(int value) {

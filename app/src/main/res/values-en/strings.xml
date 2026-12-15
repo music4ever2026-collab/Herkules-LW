@@ -3,4 +3,10 @@
     <string name="app_name">Herkules Live Wallpaper</string>
     <string name="wallpaper_name">Hercules – Kassel</string>
     <string name="wallpaper_description">The wallpaper changes automatically throughout the day: dawn, sunrise, daytime, dusk, evening and night. No postal code, weather service or location data is needed.</string>
+    <string name="about_button">About this app</string>
+    <string name="about_title">About Herkules</string>
+    <string name="app_version">1.0.0</string>
+    <string name="about_message">Herkules Live Wallpaper shows Kassel’s landmark throughout the day – completely offline.\n\nVersion %1$s\n\nConcept &amp; project: %2$s\nTechnical assistance: %3$s</string>
+    <string name="about_project_credit">Andre Schlüter</string>
+    <string name="about_assistance_credit">ChatGPT (OpenAI)</string>
 </resources>

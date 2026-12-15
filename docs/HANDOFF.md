@@ -7,7 +7,7 @@ _Last updated: 2026-12-15_
 - Active branch: `development`
 - `main` remains untouched.
 - Main baseline: `5c9ac804f9f6271cd99887f922c9b38057ff0bcb`
-- Current scope: six complete Herkules wallpaper artworks selected automatically by Kassel local time. PLZ lookup, weather data and weather effects have been retired by user decision on 2026-12-15.
+- Current scope: six complete Herkules wallpaper artworks selected automatically by Kassel local time. PLZ lookup, weather data and weather effects have been retired by user decision on 2026-12-15. Release 1.0.0 candidate adds an About dialog and named project credits.
 - GitHub Actions now has a workflow entry point on the default branch and the matching build workflow on `development`. It runs automatically on every push to `development` and can also be started manually. It publishes the APK as a direct GitHub Release asset (not an Actions ZIP artifact).
 
 ## Confirmed product requirements
@@ -31,7 +31,9 @@ _Last updated: 2026-12-15_
 ## Implemented
 - Six artwork phases are now selected by Kassel local time: morning 04:00–06:00, sunrise 06:00–08:00, day 08:00–17:00, dusk 17:00–19:00, evening 19:00–21:00, night 21:00–04:00. Dusk intentionally precedes the darker, warmly lit evening image. Wallpaper service reloads the matching `herkules_<phase>` drawable when the phase changes, with legacy/day fallback if an asset is missing.
 - Native Android Gradle project skeleton, launcher settings activity and WallpaperService.
-- Launcher screen explains the automatic time-of-day wallpaper behavior in German and English.
+- Launcher screen explains the automatic time-of-day wallpaper behavior in German and English and includes an About dialog with version and project credits.
+- About credits: Concept & project — Andre Schlüter; Technical assistance — ChatGPT (OpenAI). German and English strings are resource-based.
+- App version prepared as versionCode 2, versionName 1.0.0; final Release 1.0.0 verification is pending.
 - `SolarClock` selects the six artwork phases using `Europe/Berlin` local time.
 - `HerkulesWallpaperService` loads `herkules_morning`, `herkules_sunrise`, `herkules_day`, `herkules_dusk`, `herkules_evening` or `herkules_night` and redraws every 60 seconds only while visible. It center-crops the selected image and pauses when hidden.
 - No Internet permission, postal-code input, weather API, weather cache, weather overlays or location access.
@@ -121,3 +123,5 @@ _Last updated: 2026-12-15_
 - 2026-12-15: Added the approved Herkules app icon at `app/src/main/res/mipmap-nodpi/ic_launcher.png` and configured `android:icon` / `android:roundIcon` in the manifest on `development`. No build was started; launcher appearance remains to be confirmed on-device.
 
 - 2026-12-15: Applied a shared 3% horizontal leftward composition offset in `HerkulesWallpaperService.drawCover()`. The same rendering calculation is used for all six time-of-day scenes (morning, sunrise, day, dusk, evening, night); source artwork remains unchanged. Build/device verification pending.
+
+- 2026-12-15: Added About dialog to launcher screen with German/English localization, version 1.0.0 and agreed credits (Andre Schlüter; ChatGPT (OpenAI)). Updated Gradle versionCode to 2 and versionName to 1.0.0. Build/device verification pending; push triggers the configured development workflow.
