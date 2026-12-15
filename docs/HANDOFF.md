@@ -119,3 +119,5 @@ _Last updated: 2026-12-15_
 - 2026-12-15: User simplified the product scope to time-of-day wallpapers only. Removed PLZ/weather UI, geocoding/weather clients and cache, weather scene/rendering code, provider attribution and Internet permission. Replaced launcher settings with a short offline-behavior explanation. The wallpaper now loads the six dedicated WebP assets by Kassel local time and redraws every 60 seconds while visible. Device/build verification pending.
 
 - 2026-12-15: Added the approved Herkules app icon at `app/src/main/res/mipmap-nodpi/ic_launcher.png` and configured `android:icon` / `android:roundIcon` in the manifest on `development`. No build was started; launcher appearance remains to be confirmed on-device.
+
+- 2026-12-15: Applied a shared 3% horizontal leftward composition offset in `HerkulesWallpaperService.drawCover()`. The same rendering calculation is used for all six time-of-day scenes (morning, sunrise, day, dusk, evening, night); source artwork remains unchanged. Build/device verification pending.

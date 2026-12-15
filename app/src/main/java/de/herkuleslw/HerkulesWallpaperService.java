@@ -110,7 +110,12 @@ public class HerkulesWallpaperService extends WallpaperService {
                     canvas.getHeight() / (float) bitmap.getHeight());
             int sourceWidth = Math.min(bitmap.getWidth(), Math.round(canvas.getWidth() / scale));
             int sourceHeight = Math.min(bitmap.getHeight(), Math.round(canvas.getHeight() / scale));
-            int left = (bitmap.getWidth() - sourceWidth) / 2;
+            int centeredLeft = (bitmap.getWidth() - sourceWidth) / 2;
+            // Apply one identical 3% leftward composition offset to every time-of-day scene.
+            // Moving the source crop right makes the visible artwork shift left on screen.
+            int horizontalOffset = Math.round(sourceWidth * 0.03f);
+            int maxLeft = bitmap.getWidth() - sourceWidth;
+            int left = Math.min(maxLeft, centeredLeft + horizontalOffset);
             int top = (bitmap.getHeight() - sourceHeight) / 2;
             sourceRect.set(left, top, left + sourceWidth, top + sourceHeight);
             destinationRect.set(0, 0, canvas.getWidth(), canvas.getHeight());
