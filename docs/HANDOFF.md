@@ -30,6 +30,7 @@ _Last updated: 2026-12-15_
 - User decision (2026-12-15): abandon waterfall animation; preserve the cascade as static original artwork and focus on realistic day/night lighting and subtle sky effects.
 
 ## Implemented
+- Six artwork phases are now selected by Kassel local time: morning 04:00–06:00, sunrise 06:00–08:00, day 08:00–17:00, dusk 17:00–19:00, evening 19:00–21:00, night 21:00–04:00. Dusk intentionally precedes the darker, warmly lit evening image. Wallpaper service reloads the matching `herkules_<phase>` drawable when the phase changes, with legacy/day fallback if an asset is missing.
 - Native Android Gradle project skeleton, launcher settings activity and WallpaperService.
 - Settings persist weather On/Off and a five-digit German postal code; postal-code input is disabled when weather is off.
 - German and English string resources; Internet permission for weather retrieval.
@@ -88,6 +89,7 @@ _Last updated: 2026-12-15_
 - Keep this handoff current.
 
 ## Next steps
+0. Verify the six image transitions on the device across the configured time windows; confirm image brightness and crop. No build/device verification has been performed for the new selector yet.
 1. Refine day/night appearance with convincing sky, monument and foreground lighting while preserving the approved master composition.
 2. Design tasteful night-sky details such as restrained stars and moon glow, plus optional subtle sky motion.
 3. Review sunrise/sunset transitions and weather grading on the Samsung device.
@@ -124,3 +126,5 @@ _Last updated: 2026-12-15_
 - 2026-12-15: User clarified the desired look using a low-quality GIF reference: densely and evenly spaced water lines can work, provided they cover the water surface continuously instead of appearing as isolated strokes. Replaced the sparse streaks with two staggered dense layers of short fine threads moving faster at varied speeds, with sparse tiny cross-glints. Removed separate radial spray puffs for this experiment to avoid detached circular marks. Build/device verification pending.
 
 - 2026-12-15: User decided to abandon waterfall animation after iterative prototypes looked artificial. Removed cascade masks/renderer and the service invocation; kept the waterfall static in the original artwork. Added a layered vertical night grade (strongest in sky, softer over monument and foreground) and subtle warm dusk gradient. Redraw cadence is 15 seconds for solar progression and 900 ms for animated weather. Build/device verification pending.
+
+- 2026-12-15: Added Kassel-local six-phase artwork schedule and dynamic drawable loading on `development`: morning 04–06, sunrise 06–08, day 08–17, dusk 17–19, evening 19–21, night 21–04. Dusk now precedes the darker evening image. Legacy wallpaper/day fallback retained. Build and device verification pending; no build was started.
